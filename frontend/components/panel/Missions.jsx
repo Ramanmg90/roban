@@ -1,21 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import MIcon from "../MIcon";
+import Icon from "../Icon";
 import Modal from "./Modal";
 import { usePanel } from "./PanelStore";
 import { MISSION_STATUS, VEHICLES, fa, normalizeTime, toFaTime } from "./data";
 import { downloadCSV } from "./csv";
-import {
-  BTN_PRIMARY_SM, BTN_SECONDARY_SM, Card, EmptyState, Field, FilterChip, FORM_GRID, INPUT, INPUT_ERR,
-  MODAL_FOOT, Notice, PageHeader, Pager, Pill, SearchInput, TD, TH,
-} from "./ui";
 
 const STATUS_ORDER = ["pending", "approved", "inprogress", "done", "canceled"];
 const PAGE_SIZE = 8;
-
-const ACT_GO = "inline-flex items-center gap-1 rounded-md border border-success/35 bg-success-container px-2.5 py-1.5 font-label text-label-md text-on-success-container transition-colors duration-state-change hover:border-success/60";
-const ACT_DANGER = "inline-flex items-center gap-1 rounded-md border border-error/35 bg-error-container px-2.5 py-1.5 font-label text-label-md text-on-error-container transition-colors duration-state-change hover:border-error/60";
 
 export default function Missions() {
   const { missions, approveMission, cancelMission, startMission, finishMission, addMission } = usePanel();
@@ -101,152 +94,185 @@ export default function Missions() {
 
   return (
     <>
-      <PageHeader
-        kicker="عملیات"
-        accent="yellow"
-        title="مأموریت‌ها"
-        desc="درخواست‌های جابه‌جایی را تأیید کنید، خودرو و راننده را هماهنگ کنید و روند هر مأموریت را دنبال کنید."
-        actions={
-          <>
-            <button type="button" className={BTN_SECONDARY_SM} onClick={exportCSV} disabled={filtered.length === 0}>
-              <MIcon name="download" size={16} /> خروجی CSV
-            </button>
-            <button type="button" className={BTN_PRIMARY_SM} onClick={() => setOpen(true)}>
-              <MIcon name="add" size={17} /> ثبت مأموریت
-            </button>
-          </>
-        }
-      />
+      <div className="pn-head">
+        <div>
+          <span className="pn-kicker"><i aria-hidden="true" /> عملیات</span>
+          <h1>مأموریت‌ها</h1>
+          <p>درخواست‌های جابه‌جایی را تأیید کنید، خودرو و راننده را هماهنگ کنید و روند هر مأموریت را دنبال کنید.</p>
+        </div>
+        <div className="pn-actions">
+          <button type="button" className="btn small line" onClick={exportCSV} disabled={filtered.length === 0}>
+            <Icon name="download" size={16} /> خروجی CSV
+          </button>
+          <button type="button" className="btn small primary" onClick={() => setOpen(true)}>
+            <Icon name="plus" size={17} /> ثبت مأموریت
+          </button>
+        </div>
+      </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="فیلتر وضعیت مأموریت‌ها">
-          <FilterChip active={filter === "all"} count={fa(counts.all)} onClick={() => pick("all")}>همه</FilterChip>
+      <div className="pn-toolbar">
+        <div className="pn-chips" role="group" aria-label="فیلتر وضعیت مأموریت‌ها">
+          <button type="button" className={`pn-chip${filter === "all" ? " on" : ""}`} aria-pressed={filter === "all"} onClick={() => pick("all")}>
+            همه <b>{fa(counts.all)}</b>
+          </button>
           {STATUS_ORDER.map((key) => {
             const meta = MISSION_STATUS[key];
+            const tone = meta.tone === "muted" ? "" : ` tone-${meta.tone}`;
             return (
-              <FilterChip
+              <button
                 key={key}
-                active={filter === key}
-                tone={meta.tone === "muted" ? undefined : meta.tone}
-                count={fa(counts[key])}
+                type="button"
+                className={`pn-chip${tone}${filter === key ? " on" : ""}`}
+                aria-pressed={filter === key}
                 onClick={() => pick(key)}
               >
-                {meta.label}
-              </FilterChip>
+                <i aria-hidden="true" />
+                {meta.label} <b>{fa(counts[key])}</b>
+              </button>
             );
           })}
         </div>
-        <SearchInput
-          value={query}
-          onChange={onSearch}
-          placeholder="جست‌وجوی عنوان، مقصد، خودرو یا راننده"
-          ariaLabel="جست‌وجوی مأموریت"
-        />
+        <div className="pn-search">
+          <Icon name="search" size={16} />
+          <input
+            type="search"
+            value={query}
+            onChange={onSearch}
+            placeholder="جست‌وجوی عنوان، مقصد، خودرو یا راننده"
+            aria-label="جست‌وجوی مأموریت"
+          />
+        </div>
       </div>
 
-      <Notice text={notice} onClose={() => setNotice("")} />
-
-      {filtered.length === 0 ? (
-        <EmptyState
-          icon="route"
-          title="مأموریتی با این مشخصات پیدا نشد"
-          desc="فیلتر وضعیت یا عبارت جست‌وجو را تغییر دهید."
-          action={<button type="button" className={BTN_SECONDARY_SM} onClick={resetFilters}>پاک کردن فیلترها</button>}
-        />
-      ) : (
-        <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-right">
-              <thead className="border-b border-outline-variant bg-surface-container-low">
-                <tr>
-                  <th className={TH}>مأموریت</th>
-                  <th className={TH}>زمان</th>
-                  <th className={TH}>مسیر</th>
-                  <th className={TH}>خودرو و راننده</th>
-                  <th className={TH}>درخواست‌کننده</th>
-                  <th className={TH}>وضعیت</th>
-                  <th className={TH}>اقدام</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-outline-variant/70">
-                {rows.map((m) => {
-                  const st = MISSION_STATUS[m.status];
-                  const assigned = m.vehicle && m.vehicle !== "تعیین‌نشده";
-                  return (
-                    <tr key={m.id} className="transition-colors duration-state-change hover:bg-surface-container-high/40">
-                      <td className={TD}>
-                        <div className="flex items-center gap-2">
-                          <b className="whitespace-nowrap font-label text-label-lg text-on-surface">{m.title}</b>
-                          <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">#{fa(m.id)}</span>
-                        </div>
-                      </td>
-                      <td className={`${TD} whitespace-nowrap`}>
-                        <b className="block font-mono text-mono-sm text-on-surface tabular-nums">{m.time}</b>
-                        <small className="block font-body text-body-sm text-on-surface-variant">{m.date}</small>
-                      </td>
-                      <td className={TD}>
-                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-body text-body-sm text-on-surface-variant">
-                          <span className="text-on-surface">{m.origin}</span>
-                          <MIcon name="arrow_back" size={13} className="text-outline" />
-                          <span className="text-on-surface">{m.dest}</span>
-                        </span>
-                      </td>
-                      <td className={TD}>
-                        {assigned ? (
-                          <>
-                            <b className="block whitespace-nowrap font-label text-label-lg text-on-surface">{m.vehicle}</b>
-                            <small className="block whitespace-nowrap font-body text-body-sm text-on-surface-variant">{m.driver}</small>
-                          </>
-                        ) : (
-                          <span className="whitespace-nowrap rounded-full border border-dashed border-outline px-2.5 py-0.5 font-body text-body-sm text-on-surface-variant">در انتظار تخصیص</span>
-                        )}
-                      </td>
-                      <td className={`${TD} whitespace-nowrap text-on-surface-variant`}>{m.requester}</td>
-                      <td className={TD}><Pill tone={st.tone} dot>{st.label}</Pill></td>
-                      <td className={TD}>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {m.status === "pending" && (
-                            <>
-                              <button type="button" className={ACT_GO} onClick={() => act(m, approveMission, `مأموریت ${fa(m.id)} تأیید شد.`)}>
-                                <MIcon name="check" size={14} /> تأیید
-                              </button>
-                              <button type="button" className={ACT_DANGER} onClick={() => act(m, cancelMission, `مأموریت ${fa(m.id)} لغو شد.`)}>
-                                لغو
-                              </button>
-                            </>
-                          )}
-                          {m.status === "approved" && (
-                            <>
-                              <button type="button" className={ACT_GO} onClick={() => act(m, startMission, `مأموریت ${fa(m.id)} آغاز شد.`)}>
-                                شروع
-                              </button>
-                              <button type="button" className={ACT_DANGER} onClick={() => act(m, cancelMission, `مأموریت ${fa(m.id)} لغو شد.`)}>
-                                لغو
-                              </button>
-                            </>
-                          )}
-                          {m.status === "inprogress" && (
-                            <button type="button" className={ACT_GO} onClick={() => act(m, finishMission, `مأموریت ${fa(m.id)} پایان یافت.`)}>
-                              <MIcon name="check" size={14} /> پایان
-                            </button>
-                          )}
-                          {(m.status === "done" || m.status === "canceled") && <span className="text-on-surface-variant">—</span>}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <Pager
-            page={currentPage}
-            pageCount={pageCount}
-            onPage={setPage}
-            summary={`نمایش ${fa(start + 1)} تا ${fa(Math.min(start + PAGE_SIZE, filtered.length))} از ${fa(filtered.length)} مأموریت`}
-          />
-        </Card>
+      {notice && (
+        <div className="pn-notice" role="status">
+          <Icon name="check" size={16} />
+          <span>{notice}</span>
+          <button type="button" onClick={() => setNotice("")} aria-label="بستن پیام">
+            <Icon name="close" size={14} />
+          </button>
+        </div>
       )}
+
+      <div className="pn-table-wrap">
+        {filtered.length === 0 ? (
+          <div className="pn-empty">
+            <span className="pn-empty-ic" aria-hidden="true"><Icon name="route" size={24} /></span>
+            <b>مأموریتی با این مشخصات پیدا نشد</b>
+            <p>فیلتر وضعیت یا عبارت جست‌وجو را تغییر دهید.</p>
+            <button type="button" className="btn small line" onClick={resetFilters}>پاک کردن فیلترها</button>
+          </div>
+        ) : (
+          <>
+            <div className="pn-table-scroll">
+              <table className="pn-table pn-table-missions">
+                <thead>
+                  <tr>
+                    <th>مأموریت</th>
+                    <th>زمان</th>
+                    <th>مسیر</th>
+                    <th>خودرو و راننده</th>
+                    <th>درخواست‌کننده</th>
+                    <th>وضعیت</th>
+                    <th>اقدام</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((m) => {
+                    const st = MISSION_STATUS[m.status];
+                    const assigned = m.vehicle && m.vehicle !== "تعیین‌نشده";
+                    return (
+                      <tr key={m.id}>
+                        <td data-label="مأموریت" data-primary>
+                          <div className="pn-mcell">
+                            <b>{m.title}</b>
+                            <small className="pn-id">#{fa(m.id)}</small>
+                          </div>
+                        </td>
+                        <td data-label="زمان" data-nowrap>
+                          <b className="pn-time">{m.time}</b>
+                          <small className="pn-sub">{m.date}</small>
+                        </td>
+                        <td data-label="مسیر">
+                          <div className="pn-route">
+                            <span>{m.origin}</span>
+                            <Icon name="arrow" size={13} />
+                            <span>{m.dest}</span>
+                          </div>
+                        </td>
+                        <td data-label="خودرو و راننده">
+                          {assigned ? (
+                            <>
+                              <b className="pn-vehicle">{m.vehicle}</b>
+                              <small className="pn-sub">{m.driver}</small>
+                            </>
+                          ) : (
+                            <span className="pn-unassigned">در انتظار تخصیص</span>
+                          )}
+                        </td>
+                        <td data-label="درخواست‌کننده">{m.requester}</td>
+                        <td data-label="وضعیت">
+                          <span className={`pn-pill tone-${st.tone}`}><i aria-hidden="true" />{st.label}</span>
+                        </td>
+                        <td data-label="اقدام" data-primary>
+                          <div className="pn-rowacts">
+                            {m.status === "pending" && (
+                              <>
+                                <button type="button" className="pn-act go" onClick={() => act(m, approveMission, `مأموریت ${fa(m.id)} تأیید شد.`)}>
+                                  <Icon name="check" size={14} /> تأیید
+                                </button>
+                                <button type="button" className="pn-act danger" onClick={() => act(m, cancelMission, `مأموریت ${fa(m.id)} لغو شد.`)}>
+                                  لغو
+                                </button>
+                              </>
+                            )}
+                            {m.status === "approved" && (
+                              <>
+                                <button type="button" className="pn-act go" onClick={() => act(m, startMission, `مأموریت ${fa(m.id)} آغاز شد.`)}>
+                                  شروع
+                                </button>
+                                <button type="button" className="pn-act danger" onClick={() => act(m, cancelMission, `مأموریت ${fa(m.id)} لغو شد.`)}>
+                                  لغو
+                                </button>
+                              </>
+                            )}
+                            {m.status === "inprogress" && (
+                              <button type="button" className="pn-act go" onClick={() => act(m, finishMission, `مأموریت ${fa(m.id)} پایان یافت.`)}>
+                                <Icon name="check" size={14} /> پایان
+                              </button>
+                            )}
+                            {(m.status === "done" || m.status === "canceled") && <span className="pn-nodash">—</span>}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="pn-pager">
+              <span>نمایش {fa(start + 1)} تا {fa(Math.min(start + PAGE_SIZE, filtered.length))} از {fa(filtered.length)} مأموریت</span>
+              <div className="pn-pager-btns">
+                <button type="button" className="pn-pg pn-pg-txt" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>قبلی</button>
+                {Array.from({ length: pageCount }, (_, i) => i + 1).map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    className={`pn-pg${p === currentPage ? " on" : ""}`}
+                    aria-label={`صفحه‌ی ${fa(p)}`}
+                    aria-current={p === currentPage ? "page" : undefined}
+                    onClick={() => setPage(p)}
+                  >
+                    {fa(p)}
+                  </button>
+                ))}
+                <button type="button" className="pn-pg pn-pg-txt" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>بعدی</button>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
 
       <Modal
         open={open}
@@ -299,12 +325,13 @@ function NewMissionForm({ onDone, onCancel }) {
   };
 
   return (
-    <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
-      <div className={FORM_GRID}>
-        <Field label="عنوان مأموریت" htmlFor="nm-title" full error={errors.title} errorId="nm-title-err">
+    <form className="pn-form" onSubmit={submit} noValidate>
+      <div className="pn-form-grid">
+        <div className={`pn-field full${errors.title ? " err" : ""}`}>
+          <label htmlFor="nm-title">عنوان مأموریت</label>
           <input
             id="nm-title"
-            className={errors.title ? INPUT_ERR : INPUT}
+            className="pn-input"
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -313,12 +340,14 @@ function NewMissionForm({ onDone, onCancel }) {
             aria-invalid={errors.title ? "true" : undefined}
             aria-describedby={errors.title ? "nm-title-err" : undefined}
           />
-        </Field>
+          {errors.title && <span className="pn-err" id="nm-title-err">{errors.title}</span>}
+        </div>
 
-        <Field label="ساعت حرکت" htmlFor="nm-time" error={errors.time} errorId="nm-time-err">
+        <div className={`pn-field${errors.time ? " err" : ""}`}>
+          <label htmlFor="nm-time">ساعت حرکت</label>
           <input
             id="nm-time"
-            className={`${errors.time ? INPUT_ERR : INPUT} text-left font-mono text-mono-sm tabular-nums`}
+            className="pn-input"
             type="text"
             inputMode="numeric"
             dir="ltr"
@@ -328,24 +357,28 @@ function NewMissionForm({ onDone, onCancel }) {
             aria-invalid={errors.time ? "true" : undefined}
             aria-describedby={errors.time ? "nm-time-err" : undefined}
           />
-        </Field>
+          {errors.time && <span className="pn-err" id="nm-time-err">{errors.time}</span>}
+        </div>
 
-        <Field label="مبدأ" htmlFor="nm-origin" error={errors.origin} errorId="nm-origin-err">
+        <div className={`pn-field${errors.origin ? " err" : ""}`}>
+          <label htmlFor="nm-origin">مبدأ</label>
           <input
             id="nm-origin"
-            className={errors.origin ? INPUT_ERR : INPUT}
+            className="pn-input"
             type="text"
             value={origin}
             onChange={(e) => setOrigin(e.target.value)}
             aria-invalid={errors.origin ? "true" : undefined}
             aria-describedby={errors.origin ? "nm-origin-err" : undefined}
           />
-        </Field>
+          {errors.origin && <span className="pn-err" id="nm-origin-err">{errors.origin}</span>}
+        </div>
 
-        <Field label="مقصد" htmlFor="nm-dest" full error={errors.dest} errorId="nm-dest-err">
+        <div className={`pn-field full${errors.dest ? " err" : ""}`}>
+          <label htmlFor="nm-dest">مقصد</label>
           <input
             id="nm-dest"
-            className={errors.dest ? INPUT_ERR : INPUT}
+            className="pn-input"
             type="text"
             value={dest}
             onChange={(e) => setDest(e.target.value)}
@@ -353,15 +386,12 @@ function NewMissionForm({ onDone, onCancel }) {
             aria-invalid={errors.dest ? "true" : undefined}
             aria-describedby={errors.dest ? "nm-dest-err" : undefined}
           />
-        </Field>
+          {errors.dest && <span className="pn-err" id="nm-dest-err">{errors.dest}</span>}
+        </div>
 
-        <Field
-          label="خودرو (اختیاری)"
-          htmlFor="nm-vehicle"
-          full
-          hint={vehicle ? `راننده‌ی پیشنهادی: ${driver || "—"}` : "اگر خودرو را خالی بگذارید، پس از تأیید تخصیص داده می‌شود."}
-        >
-          <select id="nm-vehicle" className={INPUT} value={vehicle} onChange={(e) => pickVehicle(e.target.value)}>
+        <div className="pn-field full">
+          <label htmlFor="nm-vehicle">خودرو (اختیاری)</label>
+          <select id="nm-vehicle" className="pn-input" value={vehicle} onChange={(e) => pickVehicle(e.target.value)}>
             <option value="">تعیین خودرو در زمان تأیید</option>
             {VEHICLES.map((v) => (
               <option key={v.id} value={v.name}>
@@ -369,12 +399,15 @@ function NewMissionForm({ onDone, onCancel }) {
               </option>
             ))}
           </select>
-        </Field>
+          <small className="pn-hint">
+            {vehicle ? `راننده‌ی پیشنهادی: ${driver || "—"}` : "اگر خودرو را خالی بگذارید، پس از تأیید تخصیص داده می‌شود."}
+          </small>
+        </div>
       </div>
 
-      <div className={MODAL_FOOT}>
-        <button type="button" className={BTN_SECONDARY_SM} onClick={onCancel}>انصراف</button>
-        <button type="submit" className={BTN_PRIMARY_SM}><MIcon name="add" size={16} /> ثبت مأموریت</button>
+      <div className="pn-modal-foot">
+        <button type="button" className="btn small line" onClick={onCancel}>انصراف</button>
+        <button type="submit" className="btn small primary"><Icon name="plus" size={16} /> ثبت مأموریت</button>
       </div>
     </form>
   );

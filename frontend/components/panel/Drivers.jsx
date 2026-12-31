@@ -1,13 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import MIcon from "../MIcon";
+import Icon from "../Icon";
 import { DRIVERS, DRIVER_COUNTS, fa } from "./data";
 import { downloadCSV } from "./csv";
-import {
-  BTN_SECONDARY_SM, Card, EmptyState, FilterChip, MiniStat, PageHeader, Pager, Pill, SearchInput,
-  SelectBox, TD, TH, toneOf,
-} from "./ui";
 
 const FILTERS = [
   { id: "all", label: "همه" },
@@ -64,130 +60,154 @@ export default function Drivers() {
 
   return (
     <>
-      <PageHeader
-        kicker="تیم"
-        accent="yellow"
-        title="رانندگان"
-        desc="گواهینامه، شیفت و عملکرد رانندگان را پیگیری کنید تا هیچ مأموریتی بدون راننده‌ی مجاز نماند."
-        actions={
-          <button type="button" className={BTN_SECONDARY_SM} onClick={exportCSV} disabled={filtered.length === 0}>
-            <MIcon name="download" size={16} /> خروجی CSV
-          </button>
-        }
-      />
-
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="خلاصه‌ی وضعیت رانندگان">
-        <MiniStat tone="green" icon="person" label="راننده‌ی معتبر" value={fa(DRIVER_COUNTS.green)} />
-        <MiniStat tone="yellow" icon="schedule" label="نزدیک به تمدید" value={fa(DRIVER_COUNTS.yellow)} />
-        <MiniStat tone="red" icon="warning" label="نیازمند بررسی" value={fa(DRIVER_COUNTS.red)} />
-        <MiniStat tone="muted" icon="group" label="کل رانندگان" value={fa(DRIVERS.length)} />
-      </section>
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="فیلتر وضعیت گواهینامه">
-          {FILTERS.map((f) => (
-            <FilterChip
-              key={f.id}
-              active={tone === f.id}
-              tone={f.id === "all" ? undefined : f.id}
-              count={fa(f.id === "all" ? DRIVERS.length : DRIVER_COUNTS[f.id])}
-              onClick={() => pickTone(f.id)}
-            >
-              {f.label}
-            </FilterChip>
-          ))}
+      <div className="pn-head">
+        <div>
+          <span className="pn-kicker"><i aria-hidden="true" /> تیم</span>
+          <h1>رانندگان</h1>
+          <p>گواهینامه، شیفت و عملکرد رانندگان را پیگیری کنید تا هیچ مأموریتی بدون راننده‌ی مجاز نماند.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative inline-flex items-center">
-            <MIcon name="schedule" size={15} className="pointer-events-none absolute right-3 text-on-surface-variant" />
-            <SelectBox
-              value={shift}
-              onChange={(e) => { setShift(e.target.value); setPage(1); }}
-              ariaLabel="فیلتر شیفت"
-              className="appearance-none pr-9"
-            >
-              {SHIFTS.map((s) => (
-                <option key={s} value={s}>{s === "all" ? "همه‌ی شیفت‌ها" : `شیفت ${s}`}</option>
-              ))}
-            </SelectBox>
-          </div>
-          <SearchInput
-            value={query}
-            onChange={onSearch}
-            placeholder="جست‌وجوی راننده، خودرو یا گواهینامه"
-            ariaLabel="جست‌وجوی راننده"
-          />
+        <div className="pn-actions">
+          <button type="button" className="btn small line" onClick={exportCSV} disabled={filtered.length === 0}>
+            <Icon name="download" size={16} /> خروجی CSV
+          </button>
         </div>
       </div>
 
-      {filtered.length === 0 ? (
-        <EmptyState
-          icon="search"
-          title="راننده‌ای با این مشخصات پیدا نشد"
-          desc="فیلتر وضعیت، شیفت یا عبارت جست‌وجو را تغییر دهید."
-          action={<button type="button" className={BTN_SECONDARY_SM} onClick={reset}>پاک کردن فیلترها</button>}
-        />
-      ) : (
-        <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-right">
-              <thead className="border-b border-outline-variant bg-surface-container-low">
-                <tr>
-                  <th className={TH}>راننده</th>
-                  <th className={TH}>خودرو</th>
-                  <th className={TH}>گواهینامه تا</th>
-                  <th className={TH}>شیفت</th>
-                  <th className={TH}>امتیاز</th>
-                  <th className={TH}>وضعیت</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-outline-variant/70">
-                {rows.map((d) => {
-                  const t = toneOf(d.tone);
-                  return (
-                    <tr key={d.id} className="transition-colors duration-state-change hover:bg-surface-container-high/40">
-                      <td className={TD}>
-                        <div className="flex items-center gap-3">
-                          <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border font-label text-label-md ${t.border} ${t.bg} ${t.text}`} aria-hidden="true">
-                            {d.name.slice(0, 1)}
-                          </span>
-                          <div className="min-w-0">
-                            <b className="block whitespace-nowrap font-label text-label-lg text-on-surface">{d.name}</b>
-                            <small className="block font-mono text-mono-sm text-on-surface-variant tabular-nums">{d.id.replace("d", "#")}</small>
+      <section className="pn-mini-stats" aria-label="خلاصه‌ی وضعیت رانندگان">
+        <div className="pn-mini">
+          <span className="pn-mini-ic tone-green" aria-hidden="true"><Icon name="user" size={18} /></span>
+          <span><small>راننده‌ی معتبر</small><b>{fa(DRIVER_COUNTS.green)}</b></span>
+        </div>
+        <div className="pn-mini">
+          <span className="pn-mini-ic tone-yellow" aria-hidden="true"><Icon name="clock" size={18} /></span>
+          <span><small>نزدیک به تمدید</small><b>{fa(DRIVER_COUNTS.yellow)}</b></span>
+        </div>
+        <div className="pn-mini">
+          <span className="pn-mini-ic tone-red" aria-hidden="true"><Icon name="alert" size={18} /></span>
+          <span><small>نیازمند بررسی</small><b>{fa(DRIVER_COUNTS.red)}</b></span>
+        </div>
+        <div className="pn-mini">
+          <span className="pn-mini-ic" aria-hidden="true"><Icon name="layers" size={18} /></span>
+          <span><small>کل رانندگان</small><b>{fa(DRIVERS.length)}</b></span>
+        </div>
+      </section>
+
+      <div className="pn-toolbar">
+        <div className="pn-chips" role="group" aria-label="فیلتر وضعیت گواهینامه">
+          {FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              className={`pn-chip${f.id !== "all" ? ` tone-${f.id}` : ""}${tone === f.id ? " on" : ""}`}
+              aria-pressed={tone === f.id}
+              onClick={() => pickTone(f.id)}
+            >
+              {f.id !== "all" && <i aria-hidden="true" />}
+              {f.label}
+              <b>{fa(f.id === "all" ? DRIVERS.length : DRIVER_COUNTS[f.id])}</b>
+            </button>
+          ))}
+        </div>
+        <div className="pn-tools">
+          <div className="pn-select-wrap">
+            <Icon name="clock" size={15} />
+            <select className="pn-select" value={shift} onChange={(e) => { setShift(e.target.value); setPage(1); }} aria-label="فیلتر شیفت">
+              {SHIFTS.map((s) => (
+                <option key={s} value={s}>{s === "all" ? "همه‌ی شیفت‌ها" : `شیفت ${s}`}</option>
+              ))}
+            </select>
+          </div>
+          <div className="pn-search">
+            <Icon name="search" size={16} />
+            <input
+              type="search"
+              value={query}
+              onChange={onSearch}
+              placeholder="جست‌وجوی راننده، خودرو یا گواهینامه"
+              aria-label="جست‌وجوی راننده"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="pn-table-wrap">
+        {filtered.length === 0 ? (
+          <div className="pn-empty">
+            <span className="pn-empty-ic" aria-hidden="true"><Icon name="search" size={24} /></span>
+            <b>راننده‌ای با این مشخصات پیدا نشد</b>
+            <p>فیلتر وضعیت، شیفت یا عبارت جست‌وجو را تغییر دهید.</p>
+            <button type="button" className="btn small line" onClick={reset}>پاک کردن فیلترها</button>
+          </div>
+        ) : (
+          <>
+            <div className="pn-table-scroll">
+              <table className="pn-table">
+                <thead>
+                  <tr>
+                    <th>راننده</th>
+                    <th>خودرو</th>
+                    <th>گواهینامه تا</th>
+                    <th>شیفت</th>
+                    <th>امتیاز</th>
+                    <th>وضعیت</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((d) => (
+                    <tr key={d.id}>
+                      <td data-label="راننده" data-primary>
+                        <div className={`pn-driver tone-${d.tone}`}>
+                          <span className="pn-dr-av" aria-hidden="true">{d.name.slice(0, 1)}</span>
+                          <div>
+                            <b>{d.name}</b>
+                            <small>{d.id.replace("d", "#")}</small>
                           </div>
                         </div>
                       </td>
-                      <td className={`${TD} whitespace-nowrap`}>{d.vehicle}</td>
-                      <td className={`${TD} whitespace-nowrap font-mono text-mono-sm tabular-nums`}>{d.license}</td>
-                      <td className={TD}>
-                        <span className="inline-flex items-center gap-1.5 rounded-md border border-outline-variant bg-surface-container-low px-2.5 py-1 font-label text-label-md text-on-surface">
-                          <MIcon name="schedule" size={14} className="text-on-surface-variant" />
-                          {d.shift}
+                      <td data-label="خودرو">{d.vehicle}</td>
+                      <td data-label="گواهینامه تا">
+                        <b className="pn-time">{d.license}</b>
+                      </td>
+                      <td data-label="شیفت">
+                        <span className="pn-shift">{d.shift}</span>
+                      </td>
+                      <td data-label="امتیاز">
+                        <span className={`pn-fuel tone-${d.tone}`}>
+                          <span className="pn-fuel-bar" aria-hidden="true"><i style={{ "--w": `${d.score}%` }} /></span>
+                          <b>{fa(d.score)}</b>
                         </span>
                       </td>
-                      <td className={TD}>
-                        <span className="flex min-w-[120px] items-center gap-2">
-                          <span className="block h-1.5 flex-1 overflow-hidden rounded-full bg-surface-container-high" aria-hidden="true">
-                            <i className={`block h-full rounded-full ${t.bar}`} style={{ width: `${d.score}%` }} />
-                          </span>
-                          <b className="shrink-0 font-mono text-mono-sm text-on-surface tabular-nums">{fa(d.score)}</b>
-                        </span>
+                      <td data-label="وضعیت">
+                        <span className={`pn-pill tone-${d.tone}`}><i aria-hidden="true" />{d.status}</span>
                       </td>
-                      <td className={TD}><Pill tone={d.tone} dot>{d.status}</Pill></td>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <Pager
-            page={currentPage}
-            pageCount={pageCount}
-            onPage={setPage}
-            summary={`نمایش ${fa(start + 1)} تا ${fa(Math.min(start + PAGE_SIZE, filtered.length))} از ${fa(filtered.length)} راننده`}
-          />
-        </Card>
-      )}
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="pn-pager">
+              <span>نمایش {fa(start + 1)} تا {fa(Math.min(start + PAGE_SIZE, filtered.length))} از {fa(filtered.length)} راننده</span>
+              <div className="pn-pager-btns">
+                <button type="button" className="pn-pg pn-pg-txt" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>قبلی</button>
+                {Array.from({ length: pageCount }, (_, i) => i + 1).map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    className={`pn-pg${p === currentPage ? " on" : ""}`}
+                    aria-label={`صفحه‌ی ${fa(p)}`}
+                    aria-current={p === currentPage ? "page" : undefined}
+                    onClick={() => setPage(p)}
+                  >
+                    {fa(p)}
+                  </button>
+                ))}
+                <button type="button" className="pn-pg pn-pg-txt" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>بعدی</button>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
     </>
   );
 }

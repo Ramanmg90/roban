@@ -1,1 +1,167 @@
-/* پنل راننده — استایل‌های اختصاصی (با Tailwind پیاده‌سازی شده است). */
+/* ===== پنل راننده: میز کار، مأموریت‌های من، خودروی من و درخواست‌ها ===== */
+.drv-today{display:grid;gap:16px;align-content:start}
+.drv-today>.pn-card-head{margin-bottom:0}
+
+/* مأموریت امروز */
+.drv-mission{position:relative;display:grid;gap:16px;padding:18px;border:1px solid color-mix(in srgb,var(--c) 26%,var(--line));border-radius:22px;background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--c) 17%,transparent),transparent 62%),linear-gradient(165deg,#1c1c24,#111115);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.drv-mission::before{content:"";position:absolute;inset:0 22px auto;height:2px;border-radius:99px;background:linear-gradient(90deg,transparent,var(--c),transparent);opacity:.85}
+.drv-mission-top{display:flex;align-items:center;gap:12px;min-width:0}
+.drv-mission-ic{display:grid;place-items:center;width:46px;height:46px;flex:none;border:1px solid color-mix(in srgb,var(--c) 36%,transparent);border-radius:15px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+.drv-mission-title{min-width:0;flex:1}
+.drv-mission-title b{display:block;color:var(--cream);font-size:1.08rem;font-weight:800;line-height:1.6}
+.drv-mission-title small{display:block;color:#b3aca1;font-size:.8rem;font-weight:500;line-height:1.7}
+
+.drv-route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:14px;border:1px solid rgba(246,241,232,.09);border-radius:18px;background:rgba(9,9,12,.5)}
+.drv-route>.ico{color:#9f978c}
+.drv-stop{display:grid;gap:2px;min-width:0}
+.drv-stop>i{width:8px;height:8px;margin-bottom:5px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green)}
+.drv-stop:last-child>i{background:var(--orange);box-shadow:0 0 9px var(--orange)}
+.drv-stop small{color:#a59d92;font-size:.74rem;font-weight:600;line-height:1.6}
+.drv-stop b{color:var(--cream);font-size:.95rem;font-weight:700;line-height:1.7;overflow-wrap:anywhere}
+.drv-route-sm{padding:12px}
+.drv-route-sm .drv-stop b{font-size:.88rem}
+
+.drv-mission-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.drv-mission-meta>span{display:flex;align-items:center;gap:9px;min-width:0;padding:11px 12px;border:1px solid rgba(246,241,232,.08);border-radius:15px;background:rgba(246,241,232,.035);color:#b3aca1}
+.drv-mission-meta>span>.ico{flex:none;color:#f2d28c}
+.drv-mission-meta>span>span{min-width:0}
+.drv-mission-meta b{display:block;overflow:hidden;color:var(--cream);font-size:.86rem;font-weight:700;line-height:1.6;text-overflow:ellipsis;white-space:nowrap}
+.drv-mission-meta small{display:block;color:#a59d92;font-size:.73rem;font-weight:500;line-height:1.6}
+
+.drv-mission-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.drv-go{min-height:48px;padding:0 22px;font-size:.92rem}
+.drv-wait{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border:1px dashed rgba(230,184,76,.42);border-radius:14px;background:rgba(230,184,76,.09);color:#f6d689;font-size:.84rem;font-weight:600;line-height:1.7}
+.drv-wait .ico{flex:none}
+
+.drv-others{display:grid;gap:9px}
+.drv-others-label{color:#a59d92;font-size:.78rem;font-weight:600;line-height:1.7}
+
+/* خودروی من (خلاصه در میز کار) */
+.drv-car-mini{display:flex;align-items:center;gap:12px;min-width:0;padding:13px 14px;border:1px solid color-mix(in srgb,var(--c) 24%,rgba(246,241,232,.08));border-radius:18px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 15%,#1a1a21),#101014 82%)}
+.drv-car-ic{display:grid;place-items:center;width:48px;height:48px;flex:none;border:1px solid color-mix(in srgb,var(--c) 36%,transparent);border-radius:15px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+.drv-car-mini-txt{min-width:0;flex:1}
+.drv-car-mini-txt b{display:block;color:var(--cream);font-size:1rem;font-weight:800;line-height:1.6}
+.drv-car-mini-txt small{display:block;color:#b3aca1;font-size:.79rem;font-weight:500;line-height:1.65}
+
+.drv-gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.drv-gauge{display:grid;gap:2px;min-width:0;padding:12px 13px;border:1px solid rgba(246,241,232,.08);border-radius:16px;background:rgba(246,241,232,.035)}
+.drv-gauge small{color:#b3aca1;font-size:.75rem;font-weight:600;line-height:1.7}
+.drv-gauge b{color:var(--cream);font-size:1.22rem;font-weight:800;line-height:1.5;font-variant-numeric:tabular-nums}
+.drv-gauge em{color:#a59d92;font-size:.72rem;font-style:normal;font-weight:500;line-height:1.6}
+.drv-gauge .pn-fuel{margin-top:6px}
+
+/* درخواست‌های من (خلاصه در میز کار) */
+.drv-req-mini .pn-feed-row{align-items:center;gap:10px}
+.drv-req-mini .pn-feed-row>i{margin-top:0}
+.drv-feed-txt{flex:1;min-width:0}
+.drv-feed-txt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ===== فهرست مأموریت‌های من ===== */
+.drv-mlist{display:grid;gap:13px}
+.drv-mcard{position:relative;display:grid;gap:13px;padding:17px 18px;border:1px solid color-mix(in srgb,var(--c) 22%,var(--line));border-radius:22px;background:radial-gradient(110% 100% at 100% 0%,color-mix(in srgb,var(--c) 12%,transparent),transparent 58%),linear-gradient(165deg,#1a1a21,#111115);box-shadow:inset 0 1px 0 rgba(255,255,255,.045);transition:border-color .2s,transform .25s var(--ease)}
+.drv-mcard:hover{border-color:color-mix(in srgb,var(--c) 42%,transparent);transform:translateY(-2px)}
+.drv-mcard-head{display:flex;align-items:center;gap:12px;min-width:0}
+.drv-mcard-title{min-width:0;flex:1}
+.drv-mcard-title b{display:block;color:var(--cream);font-size:1rem;font-weight:800;line-height:1.65}
+.drv-mcard-title small{display:block;color:#b3aca1;font-size:.79rem;font-weight:500;line-height:1.7}
+.drv-mcard-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.drv-mcard-meta{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;color:#bdb6ab;font-size:.82rem;font-weight:500;line-height:1.8}
+.drv-mcard-meta .ico{color:#9f978c}
+.drv-dot{color:#8d867c}
+.drv-mcard-note{color:#a59d92;font-size:.8rem;font-weight:500;line-height:1.8}
+.drv-form-hint{display:flex;align-items:center;gap:7px;margin:2px 0 0;color:#bdb6ab;font-size:.82rem;font-weight:500;line-height:1.8}
+.drv-form-hint .ico{color:#f2d28c}
+.drv-form-hint b{color:var(--cream);font-weight:700}
+
+/* ===== خودروی من ===== */
+.drv-car-hero{display:grid;gap:18px;padding:22px;border-color:color-mix(in srgb,var(--c) 26%,var(--line));background:radial-gradient(110% 130% at 100% 0%,color-mix(in srgb,var(--c) 18%,transparent),transparent 56%),linear-gradient(165deg,#1c1c24,#101014)}
+.drv-car-hero-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.drv-car-big-ic{display:grid;place-items:center;width:66px;height:66px;flex:none;border:1px solid color-mix(in srgb,var(--c) 38%,transparent);border-radius:21px;background:color-mix(in srgb,var(--c) 17%,transparent);color:var(--c);box-shadow:0 16px 32px -20px var(--c)}
+.drv-car-hero-title{min-width:0;flex:1}
+.drv-car-hero-title h2{margin-top:6px;color:var(--cream);font-size:1.55rem;font-weight:800;line-height:1.45}
+.drv-car-hero-title p{color:#bdb6ab;font-size:.88rem;font-weight:500;line-height:1.8}
+.drv-plate{display:inline-block;margin-inline-start:4px;padding:2px 10px;border:1px solid var(--line-strong);border-radius:9px;background:rgba(246,241,232,.07);color:var(--cream);font-weight:700;letter-spacing:.02em}
+
+.drv-car-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.drv-metric{display:grid;gap:2px;min-width:0;padding:14px 15px;border:1px solid rgba(246,241,232,.09);border-radius:18px;background:rgba(246,241,232,.04)}
+.drv-metric-ic{display:grid;place-items:center;width:38px;height:38px;margin-bottom:6px;border:1px solid rgba(230,184,76,.32);border-radius:12px;background:rgba(230,184,76,.12);color:#f2d28c}
+.drv-metric small{color:#b3aca1;font-size:.77rem;font-weight:600;line-height:1.7}
+.drv-metric b{color:var(--cream);font-size:1.42rem;font-weight:800;line-height:1.45;font-variant-numeric:tabular-nums}
+.drv-metric em{color:#a59d92;font-size:.73rem;font-style:normal;font-weight:500;line-height:1.6}
+.drv-metric .pn-fuel{margin-top:7px}
+
+.drv-car-owner{display:flex;align-items:center;gap:11px;min-width:0;padding:12px 14px;border:1px solid rgba(246,241,232,.09);border-radius:18px;background:rgba(9,9,12,.42)}
+.drv-car-owner>div{min-width:0;flex:1}
+.drv-car-owner b{display:block;color:var(--cream);font-size:.92rem;font-weight:700;line-height:1.65}
+.drv-car-owner small{display:block;color:#b3aca1;font-size:.78rem;font-weight:500;line-height:1.7}
+
+.drv-due{grid-template-areas:"ic txt meta";grid-template-columns:auto minmax(0,1fr) auto}
+.drv-due .pn-mt-meta{grid-area:meta}
+
+.drv-quick-text{margin-bottom:14px;color:#c1bab0;font-size:.88rem;font-weight:500;line-height:1.95}
+.drv-quick-cta{min-height:46px;padding:0 18px}
+.drv-quick-last{display:grid;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid rgba(246,241,232,.08)}
+.drv-quick-last>small{color:#a59d92;font-size:.77rem;font-weight:600;line-height:1.7}
+.drv-quick-req{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;border:1px solid var(--line);border-radius:16px;background:rgba(246,241,232,.035)}
+.drv-quick-req>div{min-width:0}
+.drv-quick-req b{display:block;color:var(--cream);font-size:.9rem;font-weight:700;line-height:1.65}
+.drv-quick-req small{display:block;color:#b3aca1;font-size:.77rem;font-weight:500;line-height:1.65}
+
+/* ===== درخواست‌ها و گزارش‌ها ===== */
+.drv-req-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:16px;align-items:start}
+.drv-req-form{display:grid;gap:14px}
+.drv-req-form-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:4px}
+.drv-req-form-foot .pn-hint{flex:1;min-width:min(100%,230px);margin:0}
+.drv-req-form-foot .btn{min-height:46px;padding:0 20px;flex:none}
+
+.drv-req-list{display:grid;gap:11px}
+.drv-req{display:flex;align-items:flex-start;gap:12px;min-width:0;padding:14px;border:1px solid color-mix(in srgb,var(--c) 20%,rgba(246,241,232,.08));border-radius:18px;background:linear-gradient(165deg,color-mix(in srgb,var(--c) 11%,#18181f),#101014 84%)}
+.drv-req-ic{display:grid;place-items:center;width:42px;height:42px;flex:none;border:1px solid color-mix(in srgb,var(--c) 34%,transparent);border-radius:13px;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c)}
+.drv-req-txt{flex:1;min-width:0}
+.drv-req-txt b{display:block;color:var(--cream);font-size:.94rem;font-weight:700;line-height:1.7}
+.drv-req-txt small{display:block;color:#b3aca1;font-size:.78rem;font-weight:500;line-height:1.65}
+.drv-req-txt p{margin-top:5px;color:#c1bab0;font-size:.82rem;font-weight:500;line-height:1.85}
+.drv-req-side{display:grid;justify-items:end;gap:6px;flex:none}
+
+@media(max-width:1060px){
+  .drv-req-grid{grid-template-columns:minmax(0,1fr)}
+  .drv-car-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  .drv-mission{padding:15px}
+  .drv-mission-meta{grid-template-columns:minmax(0,1fr)}
+  .drv-gauges{grid-template-columns:minmax(0,1fr)}
+  .drv-gauge{grid-template-columns:1fr auto;align-items:center}
+  .drv-gauge .pn-fuel{grid-column:1/-1}
+  .drv-mcard{padding:15px}
+  .drv-mcard-head{flex-wrap:wrap}
+  .drv-mcard-head>.pn-pill{margin-inline-start:58px}
+  .drv-route{grid-template-columns:minmax(0,1fr)}
+  .drv-route>.ico{display:none}
+  .drv-mcard-foot{align-items:flex-start;flex-direction:column}
+  .drv-car-hero{padding:17px 15px}
+  .drv-car-hero-title h2{font-size:1.3rem}
+  .drv-car-owner{flex-wrap:wrap}
+  .drv-req{flex-wrap:wrap}
+  .drv-req-side{flex-direction:row;justify-items:start;margin-inline-start:54px}
+  .drv-req-form-foot{flex-direction:column;align-items:stretch;gap:10px}
+  .drv-req-form-foot .pn-hint{min-width:0;flex:none}
+  .drv-req-form-foot .btn{flex:none;width:100%;justify-content:center;white-space:nowrap}
+}
+@media(max-width:560px){
+  .drv-mission-top{flex-wrap:wrap}
+  .drv-mission-title{min-width:calc(100% - 60px)}
+  .drv-mission-foot .drv-go{flex:1}
+  .drv-car-metrics{gap:10px}
+  .drv-metric{padding:12px}
+  .drv-metric b{font-size:1.22rem}
+  .drv-mcard-head>.pn-pill{margin-inline-start:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .drv-mcard{transition:none}
+  .drv-mcard:hover{transform:none}
+}
+@media(forced-colors:active){
+  .drv-mission,.drv-mcard,.drv-car-hero,.drv-car-mini,.drv-gauge,.drv-metric,.drv-req,.drv-route,.drv-quick-req{border-color:CanvasText}
+  .drv-car-hero,.drv-mission,.drv-mcard{background:Canvas}
+}

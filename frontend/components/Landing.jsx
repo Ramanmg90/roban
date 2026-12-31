@@ -1,118 +1,114 @@
 "use client";
-import DemoForm from "./DemoForm";
-import MIcon from "./MIcon";
+import { useEffect, useRef, useState } from "react";
+import Logo from "./Logo";
+import Phone from "./Phone";
+import Icon from "./Icon";
 import Modules from "./Modules";
+import DemoForm from "./DemoForm";
 
 // پیشوند مسیر در دیپلوی استاتیک (مثلاً /roban روی GitHub Pages)؛ در حالت محلی خالی است.
 const BASE = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/+$/, "");
 const LOGIN_HREF = `${BASE}/login`;
 
-const NAV = [
-  ["امکانات", "features"],
-  ["داخل پنل", "panel-preview"],
-  ["نحوه تهیه", "onboarding"],
-  ["لایسنس", "pricing"],
-  ["پرسش‌ها", "faq"],
-];
+const NAV = [["امکانات", "features"], ["داخل پنل", "panel"], ["نحوه‌ی تهیه", "buy"], ["لایسنس", "pricing"], ["پرسش‌ها", "faq"]];
 
 // جای‌نما: فقط سازمان‌هایی را اینجا بنویسید که واقعاً از روبان استفاده می‌کنند و اجازه‌ی درج نام داده‌اند.
 const CLIENTS = ["سازمان نمونه ۱", "سازمان نمونه ۲", "سازمان نمونه ۳", "سازمان نمونه ۴", "سازمان نمونه ۵", "سازمان نمونه ۶"];
+const CLIENT_ICONS = ["server", "shield", "log"];
 
-const STATS = [
-  { value: "۶", label: "ماژول یکپارچه", note: "از خودرو تا پشتیبانی", tone: "text-primary" },
-  { value: "۵", label: "گام تا راه‌اندازی", note: "از دمو تا آموزش", tone: "text-primary" },
-  { value: "۴۸", label: "خودرو در نمای نمونه", note: "داده‌های نمایشی پنل", tone: "text-success" },
-  { value: "۲۴", suffix: "ساعت", label: "زمان پاسخ‌دهی", note: "در روزهای کاری", tone: "text-error" },
-];
-
-const MAJOR_FEATURES = [
-  {
-    icon: "directions_car",
-    iconTone: "bg-primary-container text-primary",
-    badge: "شناسنامه‌ی دیجیتال",
-    title: "مدیریت خودروها",
-    desc: "شناسنامه، مدارک، تحویل‌گیرنده و هزینه‌ی هر خودرو در یک پرونده‌ی یکپارچه.",
-    widget: "vehicles",
-  },
-  {
-    icon: "badge",
-    iconTone: "bg-success-container text-success",
-    badge: "هشدار هوشمند",
-    title: "مدیریت رانندگان",
-    desc: "گواهینامه، شیفت و سابقه‌ی هر راننده، همراه با هشدار پیش از انقضا.",
-    widget: "drivers",
-  },
-];
-
-const MINOR_FEATURES = [
-  { icon: "assignment", tone: "bg-primary-container text-primary", title: "درخواست مأموریت", desc: "ثبت درخواست، تأیید مدیر و تخصیص خودرو بدون یک برگ کاغذ.", tag: "گردش کار آنلاین", tagTone: "text-primary" },
-  { icon: "build", tone: "bg-warning-container text-warning", title: "سرویس و نگهداری", desc: "یادآور بیمه، معاینه‌ی فنی و سرویس‌های دوره‌ای، پیش از رسیدن سررسید.", tag: "پیشگیری از توقف", tagTone: "text-warning" },
-  { icon: "bar_chart", tone: "bg-surface-container-high text-on-surface", title: "گزارش‌های مدیریتی", desc: "گزارش سوخت، کارکرد و هزینه برای هر واحد و هر خودرو، آماده‌ی تصمیم‌گیری.", tag: "خروجی مدیریتی", tagTone: "text-on-surface" },
-  { icon: "verified_user", tone: "bg-success-container text-success", title: "دسترسی نقش‌محور", desc: "هر کاربر متناسب با مسئولیتش می‌بیند و همه‌ی تغییرات ثبت می‌شود.", tag: "امنیت و رهگیری", tagTone: "text-success" },
+const FEATURES = [
+  { tone: "orange", icon: "car", title: "مدیریت خودروها", desc: "شناسنامه، مدارک، تحویل‌گیرنده و هزینه‌ی هر خودرو در یک پرونده‌ی یکپارچه.", tag: "شناسنامه‌ی دیجیتال" },
+  { tone: "green", icon: "user", title: "مدیریت رانندگان", desc: "گواهینامه، شیفت و سابقه‌ی هر راننده، همراه با هشدار پیش از انقضا.", tag: "هشدار هوشمند" },
+  { tone: "yellow", icon: "route", title: "درخواست مأموریت", desc: "ثبت درخواست، تأیید مدیر و تخصیص خودرو بدون یک برگ کاغذ.", tag: "گردش کار آنلاین" },
+  { tone: "red", icon: "wrench", title: "سرویس و نگهداری", desc: "یادآور بیمه، معاینه‌ی فنی و سرویس‌های دوره‌ای، پیش از رسیدن سررسید.", tag: "پیشگیری از توقف" },
+  { tone: "orange", icon: "log", title: "گزارش‌های مدیریتی", desc: "گزارش سوخت، کارکرد و هزینه برای هر واحد و هر خودرو، آماده‌ی تصمیم‌گیری.", tag: "خروجی مدیریتی" },
+  { tone: "green", icon: "shield", title: "دسترسی نقش‌محور", desc: "هر کاربر متناسب با مسئولیتش می‌بیند و همه‌ی تغییرات ثبت می‌شود.", tag: "امنیت و ردگیری" },
 ];
 
 const STEPS = [
-  ["قدم ۱", "ثبت درخواست دمو", "فرم پایین صفحه را پر کنید تا در کمتر از یک روز کاری با شما تماس بگیریم."],
-  ["قدم ۲", "نیازسنجی و دمو", "سامانه را می‌بینید و نیاز ناوگان شما در یک جلسه‌ی اختصاصی بررسی می‌شود."],
-  ["قدم ۳", "قرارداد و لایسنس", "پلن متناسب انتخاب و لایسنس سالانه‌ی سازمان صادر می‌شود."],
-  ["قدم ۴", "نصب و آموزش", "اطلاعات خودروها وارد و کاربران در جلسات کوتاه آموزشی آماده می‌شوند."],
-  ["قدم ۵", "پشتیبانی", "در طول سال لایسنس کنار شما هستیم؛ آپدیت و به‌روزرسانی هم سامانه است."],
+  { tone: "orange", icon: "mail", title: "ثبت درخواست دمو", desc: "فرم پایین صفحه را پر کنید تا در کمتر از یک روز کاری با شما تماس بگیریم." },
+  { tone: "yellow", icon: "target", title: "نیازسنجی و دمو", desc: "سامانه را می‌بینید و نیاز ناوگان شما در یک جلسه‌ی اختصاصی بررسی می‌شود." },
+  { tone: "green", icon: "key", title: "قرارداد و لایسنس", desc: "پلن متناسب انتخاب و لایسنس سالانه‌ی سازمان صادر می‌شود." },
+  { tone: "red", icon: "server", title: "نصب و آموزش", desc: "اطلاعات خودروها وارد و کاربران در جلسات کوتاه آموزش داده می‌شوند." },
+  { tone: "orange", icon: "shield", title: "پشتیبانی", desc: "در طول سال لایسنس کنار شما هستیم؛ تمدید و به‌روزرسانی هم ساده است." },
 ];
+
+const STATS = [
+  { value: 6, label: "ماژول یکپارچه", note: "از خودرو تا پشتیبانی", tone: "orange", icon: "layers" },
+  { value: 5, label: "گام تا راه‌اندازی", note: "از دمو تا آموزش", tone: "yellow", icon: "route" },
+  { value: 48, label: "خودرو در نمای نمونه", note: "داده‌ی نمایشی پنل", tone: "green", icon: "car" },
+  { value: 24, suffix: "ساعت", label: "زمان پاسخ‌دهی", note: "در روزهای کاری", tone: "red", icon: "clock" },
+];
+
+const TONES = ["yellow", "orange", "green", "red"];
+const PARTICLES = Array.from({ length: 18 }, (_, i) => ({
+  left: `${((i * 37 + 9) % 94) + 2}%`,
+  top: `${((i * 53 + 11) % 86) + 4}%`,
+  size: 2 + (i % 4),
+  dur: 5.5 + (i % 5) * 1.4,
+  delay: -(i * 0.85),
+  drift: (i % 2 ? 1 : -1) * (8 + (i % 3) * 7),
+  tone: TONES[i % 4],
+}));
 
 const PLANS = [
   {
-    name: "پایه", size: "تا ۳۰ خودرو", main: false,
+    tone: "orange", icon: "car", level: 1, name: "پایه", size: "تا ۳۰ خودرو",
     desc: "برای ناوگان‌های کوچک که می‌خواهند کار را از کاغذ جدا کنند.",
     items: ["پرونده‌ی خودرو و راننده", "درخواست و تأیید مأموریت", "یادآور مدارک و سرویس", "گزارش‌های استاندارد"],
   },
   {
-    name: "سازمانی", size: "تا ۲۰۰ خودرو", main: true, badge: "پیشنهاد روبان",
-    desc: "برای سازمان‌های با چند واحد و گردش تأیید چندی.",
+    tone: "yellow", icon: "layers", level: 2, name: "سازمانی", size: "تا ۲۰۰ خودرو", main: true, badge: "پیشنهاد روبان",
+    desc: "برای سازمان‌هایی با چند واحد و گردش تأیید جدی.",
     items: ["همه‌ی امکانات پایه", "مدیریت سوخت و هزینه", "هشدارهای سررسید", "گردش تأیید دلخواه"],
   },
   {
-    name: "گسترده", size: "بیش از ۲۰۰ خودرو", main: false,
+    tone: "green", icon: "server", level: 3, name: "گسترده", size: "بیش از ۲۰۰ خودرو",
     desc: "برای ناوگان‌های بزرگ و الزامات استقرار داخلی.",
     items: ["همه‌ی امکانات سازمانی", "چند شعبه و چند ساختمان", "اتصال به سامانه‌های داخلی", "نصب روی سرور سازمان"],
   },
 ];
 
 const FAQ = [
-  ["لایسنس روبان چگونه است؟", "لایسنس روبان به‌صورت سالانه و بر اساس تعداد خودروهای ناوگان صادر می‌شود و شامل به‌روزرسانی‌ها و پشتیبانی فنی است."],
+  ["لایسنس روبان چگونه است؟", "لایسنس سالانه است و بر اساس اندازه‌ی ناوگان سازمان انتخاب می‌شود. در پایان هر سال قابل تمدید است."],
   ["آیا می‌توان روبان را روی سرور خود سازمان نصب کرد؟", "بله. نصب داخلی برای سازمان‌هایی که داده نباید از شبکه‌شان خارج شود، در پلن گسترده در نظر گرفته شده است."],
   ["برای استفاده، تجهیزات خاصی لازم است؟", "خیر. روبان با مرورگر روی رایانه و گوشی استفاده می‌شود و هیچ سخت‌افزاری روی خودروها نصب نمی‌شود."],
   ["اطلاعات قبلی خودروها را می‌توان وارد کرد؟", "بله. فهرست خودروها و رانندگان از فایل اکسل وارد می‌شود و پرونده‌های قبلی قابل انتقال است."],
   ["پشتیبانی و آموزش چگونه انجام می‌شود؟", "پس از نصب، کاربران آموزش داده می‌شوند و در طول دوره‌ی لایسنس از طریق تلفن و ایمیل پشتیبانی می‌کنید."],
 ];
 
-const HERO_BARS = [
-  ["h-8", "bg-primary"],
-  ["h-12", "bg-primary"],
-  ["h-10", "bg-success"],
-  ["h-14", "bg-primary"],
-  ["h-8", "bg-warning"],
-  ["h-5", "bg-success"],
-];
+const pad = (n) => n.toLocaleString("fa-IR", { minimumIntegerDigits: 2 });
 
-function scrollToId(id) {
-  return (e) => {
-    e.preventDefault();
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  };
+function Particles({ count = 18 }) {
+  return (
+    <span className="particles" aria-hidden="true">
+      {PARTICLES.slice(0, count).map((p, i) => (
+        <i
+          key={i}
+          style={{
+            "--x": p.left, "--y": p.top, "--s": `${p.size}px`,
+            "--dur": `${p.dur}s`, "--dl": `${p.delay}s`, "--drift": `${p.drift}px`, "--c": `var(--${p.tone})`,
+          }}
+        />
+      ))}
+    </span>
+  );
 }
 
-function VehicleWidget() {
+function FleetWidget() {
   const rows = [
-    ["سواری ۱۰۴ · آماده", "فعال", "text-success"],
-    ["ون ۲۱۱ · در مأموریت", "در حال انجام", "text-primary"],
-    ["وانت ۳۲۰ · نیازمند سرویس", "۴۲۰ کیلومتر", "text-warning"],
+    ["سواری ۱۰۴", "آماده", "green", 92],
+    ["ون ۲۱۱", "در مأموریت", "yellow", 74],
+    ["وانت ۳۲۰", "نیاز به سرویس", "orange", 46],
   ];
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-outline-variant bg-surface-container-low p-4 text-body-sm tabular-nums">
-      {rows.map(([label, value, tone]) => (
-        <div key={label} className="flex items-center justify-between gap-3">
-          <span className="text-on-surface">{label}</span>
-          <span className={`shrink-0 font-label text-label-sm ${tone}`}>{value}</span>
+    <div className="fw fw-fleet" aria-hidden="true">
+      {rows.map(([name, status, tone, w]) => (
+        <div className="fw-row" key={name} style={{ "--c": `var(--${tone})` }}>
+          <span className="fw-dot" />
+          <b>{name}</b>
+          <small>{status}</small>
+          <span className="fw-bar"><i style={{ "--w": `${w}%` }} /></span>
         </div>
       ))}
     </div>
@@ -121,411 +117,470 @@ function VehicleWidget() {
 
 function DriverWidget() {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-md border border-outline-variant bg-surface-container-low p-4 tabular-nums">
-      <div className="flex flex-col gap-1">
-        <span className="font-body text-body-sm text-on-surface">معتبر: ۴۲ راننده</span>
-        <span className="font-body text-body-sm text-warning">نزدیک به تمدید: ۵ راننده</span>
-        <span className="font-body text-body-sm text-error">نیازمند بررسی: ۱ راننده</span>
-      </div>
-      <div className="grid h-16 w-16 shrink-0 place-items-center rounded-full border-4 border-success font-headline text-headline-md text-on-surface">
-        ۸۸٪
+    <div className="fw fw-ring" aria-hidden="true">
+      <span className="ring-meter" style={{ "--p": 88 }}>
+        <b>۸۸٪</b>
+        <small>گواهینامه‌ی معتبر</small>
+      </span>
+      <div className="ring-legend">
+        <span><i className="tone-green" /> معتبر <b>۴۲</b></span>
+        <span><i className="tone-yellow" /> نزدیک تمدید <b>۵</b></span>
+        <span><i className="tone-red" /> نیازمند بررسی <b>۱</b></span>
       </div>
     </div>
   );
 }
 
-export default function Landing() {
+function Stat({ value, suffix, label, note, tone, icon, delay }) {
+  const ref = useRef(null);
+  const numRef = useRef(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    const num = numRef.current;
+    if (!el || !num) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      num.textContent = value.toLocaleString("fa-IR");
+      return;
+    }
+    let raf = 0;
+    let start = 0;
+    const io = new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) return;
+      io.disconnect();
+      const tick = (t) => {
+        if (!start) start = t;
+        const p = Math.min(1, (t - start) / 1500);
+        num.textContent = Math.round(value * (1 - Math.pow(1 - p, 3))).toLocaleString("fa-IR");
+        if (p < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }, { threshold: 0.35 });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, [value]);
+
   return (
-    <div id="top" className="flex min-h-screen flex-col bg-surface">
-      {/* Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-outline-variant bg-surface">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-6">
-          <a href="#top" className="flex items-center gap-2.5" aria-label="روبان، بازگشت به بالای صفحه">
-            <span className="grid h-9 w-9 place-items-center rounded-md border border-outline-variant bg-primary-container text-primary">
-              <MIcon name="monitoring" size={24} />
-            </span>
-            <span className="font-headline text-headline-md text-on-surface">روبان</span>
-          </a>
-          <nav className="hidden items-center gap-6 md:flex" aria-label="منوی اصلی">
-            {NAV.map(([label, id]) => (
-              <a
-                key={id}
-                href={`#${id}`}
-                onClick={scrollToId(id)}
-                className="font-body text-body-md text-on-surface-variant transition-colors duration-state-change hover:text-on-surface"
-              >
-                {label}
-              </a>
+    <article ref={ref} className={`stat tone-${tone} spot`} data-in style={{ "--c": `var(--${tone})`, "--d": `${delay}ms` }}>
+      <div className="stat-top">
+        <span className="stat-ic"><Icon name={icon} size={21} /></span>
+        <span className="stat-spark" aria-hidden="true"><i /><i /><i /><i /></span>
+      </div>
+      <strong><span ref={numRef}>۰</span>{suffix && <em>{suffix}</em>}</strong>
+      <b>{label}</b>
+      <small>{note}</small>
+    </article>
+  );
+}
+
+function useReveal() {
+  useEffect(() => {
+    const els = document.querySelectorAll("[data-in]");
+    if (!("IntersectionObserver" in window)) {
+      els.forEach((e) => e.classList.add("in"));
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add("in");
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, []);
+}
+
+export default function Landing() {
+  useReveal();
+  const [menu, setMenu] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [past, setPast] = useState(false);
+  const [active, setActive] = useState("");
+  const progressRef = useRef(null);
+  const toTopRef = useRef(null);
+
+  useEffect(() => {
+    let raf = 0;
+    let lastTp = -1;
+    const flags = { solid: null, past: null };
+    const apply = () => {
+      raf = 0;
+      const y = window.scrollY;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${p})`;
+      const past = y > 700;
+      if (past !== flags.past) {
+        flags.past = past;
+        setPast(past);
+        if (!past) lastTp = -1;
+      }
+      if (past && toTopRef.current) {
+        const deg = Math.round(p * 360);
+        if (deg !== lastTp) {
+          lastTp = deg;
+          toTopRef.current.style.setProperty("--tp", `${deg}deg`);
+        }
+      }
+      const solid = y > 24;
+      if (solid !== flags.solid) {
+        flags.solid = solid;
+        setScrolled(solid);
+      }
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(apply); };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+    };
+  }, []);
+
+  useEffect(() => {
+    const secs = NAV.map(([, id]) => document.getElementById(id)).filter(Boolean);
+    if (!("IntersectionObserver" in window) || !secs.length) return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });
+    }, { rootMargin: "-42% 0px -52% 0px", threshold: 0 });
+    secs.forEach((s) => io.observe(s));
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia("(hover: none), (prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    let pending = null;
+    const apply = () => {
+      raf = 0;
+      const e = pending;
+      pending = null;
+      if (!e) return;
+      const target = e.target instanceof Element ? e.target : null;
+      if (!target) return;
+      const hero = target.closest(".hero");
+      if (hero) {
+        const spot = hero.querySelector(".hero-spot");
+        if (spot) {
+          const r = hero.getBoundingClientRect();
+          spot.style.setProperty("--mx", `${e.clientX - r.left}px`);
+          spot.style.setProperty("--my", `${e.clientY - r.top}px`);
+        }
+      }
+      const el = target.closest(".spot");
+      if (el) {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        el.style.setProperty("--my", `${e.clientY - r.top}px`);
+      }
+    };
+    const move = (e) => {
+      pending = e;
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    document.addEventListener("pointermove", move, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener("pointermove", move);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e) => e.key === "Escape" && setMenu(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menu]);
+
+  const go = (id) => (e) => {
+    e.preventDefault();
+    setMenu(false);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const toTop = () => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  };
+
+  return (
+    <div id="top" className="page">
+      <div className="scroll-progress" aria-hidden="true"><i ref={progressRef} /></div>
+      <div className="grain" aria-hidden="true" />
+
+      <header className={`nav ${scrolled || menu ? "solid" : ""}`}>
+        <div className="wrap nav-in">
+          <Logo />
+          <nav id="menu" className={`nav-links ${menu ? "open" : ""}`} aria-label="منوی اصلی">
+            {NAV.map(([t, id]) => (
+              <a key={id} href={`#${id}`} onClick={go(id)} className={active === id ? "active" : ""} aria-current={active === id ? "location" : undefined}>{t}</a>
             ))}
+            <a className="btn line small nav-menu-login" href={LOGIN_HREF}>ورود به پنل <Icon name="key" size={15} /></a>
+            <a className="btn primary small nav-menu-cta" href="#demo" onClick={go("demo")}>درخواست دمو <Icon name="arrow" size={16} /></a>
           </nav>
-          <div className="flex items-center gap-3">
-            <a
-              href={LOGIN_HREF}
-              className="inline-flex items-center gap-1.5 rounded-md border border-outline-variant bg-surface-container px-4 py-2 font-label text-label-lg text-on-surface transition-colors duration-state-change hover:bg-surface-container-high"
-            >
-              <MIcon name="login" size={16} />
-              ورود
-            </a>
-            <a
-              href="#demo-form"
-              onClick={scrollToId("demo-form")}
-              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 font-label text-label-lg text-on-primary transition-colors duration-state-change hover:bg-on-primary-container"
-            >
-              درخواست دمو
-              <MIcon name="arrow_back" size={16} />
-            </a>
+          <div className="nav-cta-group">
+            <a className="btn line small nav-login" href={LOGIN_HREF}>ورود <Icon name="key" size={15} /></a>
+            <a className="btn primary small nav-cta" href="#demo" onClick={go("demo")}>درخواست دمو <Icon name="arrow" size={16} /></a>
           </div>
+          <button
+            type="button"
+            className={`burger ${menu ? "open" : ""}`}
+            aria-expanded={menu}
+            aria-controls="menu"
+            aria-label={menu ? "بستن منو" : "باز کردن منو"}
+            onClick={() => setMenu(!menu)}
+          >
+            <i /><i /><i />
+          </button>
         </div>
       </header>
 
-      <main className="flex-1">
-        {/* Hero */}
-        <section className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-6 py-12 lg:grid-cols-12 lg:py-16">
-          <div className="flex flex-col gap-6 lg:col-span-6">
+      <main>
+        <section className="hero">
+          <div className="hero-bg" aria-hidden="true">
+            <div className="hero-aurora"><i className="a1" /><i className="a2" /><i className="a3" /></div>
+            <Particles count={12} />
+            <svg className="hero-lines" viewBox="0 0 1440 820" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="hero-line-a" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stopColor="#e8873a" stopOpacity="0" />
+                  <stop offset=".35" stopColor="#e8873a" stopOpacity=".8" />
+                  <stop offset=".7" stopColor="#e6b84c" stopOpacity=".7" />
+                  <stop offset="1" stopColor="#57b27f" stopOpacity="0" />
+                </linearGradient>
+                <linearGradient id="hero-line-b" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stopColor="#57b27f" stopOpacity="0" />
+                  <stop offset=".5" stopColor="#e45a50" stopOpacity=".55" />
+                  <stop offset="1" stopColor="#e6b84c" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path className="hero-line hl-1" pathLength="1" d="M-60 610C190 470 340 700 620 560S1040 330 1500 470" stroke="url(#hero-line-a)" strokeWidth="1.5" fill="none" />
+              <path className="hero-line hl-2" pathLength="1" d="M-60 655C210 525 370 745 650 605S1080 392 1500 525" stroke="url(#hero-line-b)" strokeWidth="1" fill="none" />
+              <path className="hero-line hl-3" pathLength="1" d="M-60 700C230 580 400 790 680 650S1120 455 1500 580" stroke="url(#hero-line-a)" strokeOpacity=".35" strokeWidth="1" fill="none" />
+              <path className="hero-flow hf-1" pathLength="1" d="M-60 610C190 470 340 700 620 560S1040 330 1500 470" fill="none" stroke="#f0c66a" strokeWidth="2.2" strokeLinecap="round" />
+              <path className="hero-flow hf-2" pathLength="1" d="M-60 655C210 525 370 745 650 605S1080 392 1500 525" fill="none" stroke="#7bd3a4" strokeWidth="1.8" strokeLinecap="round" />
+              <path className="hero-flow hf-3" pathLength="1" d="M-60 700C230 580 400 790 680 650S1120 455 1500 580" fill="none" stroke="#ee8f56" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+            <span className="hero-spot" />
+          </div>
+
+          <div className="wrap hero-in">
+            <div className="hero-text">
+              <span className="eyebrow"><i /> سامانه‌ی مدیریت ناوگان سازمانی</span>
+              <h1>نبض هوشمند<br /><span className="hl">ناوگان سازمانی</span></h1>
+              <p>خودروها، رانندگان و مأموریت‌ها را در یک پنل یکپارچه ببینید؛ درخواست‌ها را بی‌درنگ تأیید کنید و پیش از رسیدن سررسید، اقدام کنید.</p>
+              <div className="actions">
+                <a className="btn primary" href="#demo" onClick={go("demo")}>درخواست دمو <Icon name="arrow" size={18} /></a>
+                <a className="btn line" href="#panel" onClick={go("panel")}>مشاهده‌ی پنل</a>
+              </div>
+              <ul className="ticks">
+                <li><Icon name="check" size={15} /> لایسنس سالانه</li>
+                <li><Icon name="check" size={15} /> نصب روی سرور سازمان</li>
+                <li><Icon name="check" size={15} /> آموزش و پشتیبانی</li>
+              </ul>
+            </div>
+            <Phone />
+          </div>
+          <a className="scroll-cue" href="#clients" onClick={go("clients")} aria-label="رفتن به بخش بعدی">
+            <span className="scroll-mouse"><i /></span>
+            <span>کاوش در روبان</span>
+          </a>
+        </section>
+
+        <section id="clients" className="clients">
+          <div className="wrap">
+            <h2>سازمان‌هایی که ناوگان خود را با روبان مدیریت می‌کنند</h2>
+          </div>
+          <div className="marquee">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-container px-3.5 py-1.5 font-label text-label-md text-on-primary-container">
-                <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
-                سامانه‌ی مدیریت ناوگان سازمانی
-              </span>
-            </div>
-            <h1 className="font-display text-display-lg-mobile text-on-surface text-balance lg:text-display-lg">
-              نبض هوشمند <span className="text-primary">ناوگان سازمانی</span>
-            </h1>
-            <p className="max-w-prose font-body text-body-lg text-on-surface-variant text-pretty">
-              خودروها، رانندگان و مأموریت‌ها را در یک پنل یکپارچه ببینید؛ درخواست‌ها را بی‌درنگ تأیید کنید و پیش از رسیدن سررسید، اقدام کنید.
-            </p>
-            <div className="flex flex-wrap items-center gap-4">
-              <a
-                href="#demo-form"
-                onClick={scrollToId("demo-form")}
-                className="inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 font-label text-label-lg text-on-primary transition-colors duration-state-change hover:bg-on-primary-container"
-              >
-                درخواست دمو
-                <MIcon name="arrow_back" size={18} />
-              </a>
-              <a
-                href={LOGIN_HREF}
-                className="inline-flex items-center gap-2 rounded-md border border-outline-variant bg-surface-container px-6 py-3 font-label text-label-lg text-on-surface transition-colors duration-state-change hover:bg-surface-container-high"
-              >
-                مشاهده‌ی پنل
-              </a>
-            </div>
-            <div className="flex flex-wrap items-center gap-6 pt-2 text-on-surface-variant">
-              {["لایسنس سالانه", "نصب روی سرور سازمان", "آموزش و پشتیبانی"].map((t) => (
-                <span key={t} className="inline-flex items-center gap-1.5 font-body text-body-sm">
-                  <MIcon name="check_circle" size={16} className="text-success" />
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Mobile Fleet Preview Showcase */}
-          <div className="flex justify-center lg:col-span-6">
-            <div className="relative flex w-full max-w-md flex-col gap-4 rounded-xl border border-outline-variant bg-surface-container-low p-6">
-              <div className="flex items-center gap-2.5 self-start rounded-md border border-outline-variant bg-surface-container-high px-3.5 py-2">
-                <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
-                <div className="flex flex-col">
-                  <span className="font-label text-label-md text-on-surface">مأموریت تأیید شد</span>
-                  <span className="font-body text-body-sm text-on-surface-variant tabular-nums">سواری ۱۰۴ تخصیص یافت</span>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-4 rounded-xl border border-outline bg-surface p-4">
-                <div className="flex items-center justify-between border-b border-outline-variant pb-3">
-                  <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
-                    <span className="font-label text-label-md text-on-surface">ناوگان امروز</span>
-                  </div>
-                  <span className="font-label text-label-sm text-on-surface-variant tabular-nums">۱۰:۴۲</span>
-                </div>
-
-                <div className="flex items-center justify-between rounded-lg border border-outline-variant bg-surface-container p-4">
-                  <div className="flex flex-col gap-1">
-                    <span className="font-body text-body-sm text-on-surface-variant">وضعیت کل ناوگان</span>
-                    <span className="font-headline text-headline-lg text-on-surface tabular-nums">۴۸ خودرو</span>
-                  </div>
-                  <span className="rounded-full bg-success-container px-3 py-1 font-label text-label-sm text-on-success-container tabular-nums">۶۵٪ آماده</span>
-                </div>
-
-                <div className="grid grid-cols-4 gap-2 tabular-nums">
-                  {[
-                    ["۳۱", "آماده", "text-success"],
-                    ["۱۲", "مأموریت", "text-primary"],
-                    ["۳", "سرویس", "text-warning"],
-                    ["۲", "هشدار", "text-error"],
-                  ].map(([v, l, tone]) => (
-                    <div key={l} className="rounded-md border border-outline-variant bg-surface-container-low p-2.5 text-center">
-                      <span className={`block font-headline text-headline-sm ${tone}`}>{v}</span>
-                      <span className="block font-label text-label-sm text-on-surface-variant">{l}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex flex-col gap-2 rounded-lg border border-outline-variant bg-surface-container-low p-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-label text-label-md text-on-surface">مأموریت‌های هفته</span>
-                    <span className="font-label text-label-sm text-primary tabular-nums">۲۸ مأموریت</span>
-                  </div>
-                  <div className="grid h-16 grid-cols-6 items-end gap-2 pt-2" aria-hidden="true">
-                    {HERO_BARS.map(([h, c], i) => (
-                      <div key={i} className={`rounded-sm ${h} ${c}`} />
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5 self-end rounded-md border border-outline-variant bg-surface-container-high px-3.5 py-2">
-                <span className="h-2 w-2 rounded-full bg-warning" aria-hidden="true" />
-                <div className="flex flex-col">
-                  <span className="font-label text-label-md text-on-surface">یادآور سرویس</span>
-                  <span className="font-body text-body-sm text-on-surface-variant tabular-nums">وانت ۳۲۰ · تعویض روغن</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Organization Strip */}
-        <section className="border-y border-outline-variant bg-surface-container-low py-6">
-          <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6">
-            <p className="text-center font-body text-body-sm text-on-surface-variant">سازمان‌هایی که ناوگان خود را با روبان مدیریت می‌کنند</p>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              {CLIENTS.map((c) => (
-                <div key={c} className="rounded-md border border-outline-variant bg-surface-container px-4 py-2.5 text-center font-label text-label-md text-on-surface-variant">
-                  {c}
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* KPI Strip */}
-        <section className="mx-auto max-w-7xl px-6 py-12" aria-label="روبان در یک نگاه">
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {STATS.map((s) => (
-              <article key={s.label} className="flex flex-col gap-2 rounded-lg border border-outline-variant bg-surface-container p-6">
-                <span className={`font-display text-display-md tabular-nums ${s.tone}`}>
-                  {s.value}
-                  {s.suffix && <span className="font-body text-body-lg"> {s.suffix}</span>}
-                </span>
-                <h3 className="font-headline text-headline-sm text-on-surface">{s.label}</h3>
-                <p className="font-body text-body-sm text-on-surface-variant">{s.note}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* Features */}
-        <section id="features" className="mx-auto flex max-w-7xl scroll-mt-20 flex-col gap-8 px-6 py-12">
-          <div className="flex flex-col items-center gap-3 text-center">
-            <span className="font-label text-label-md text-primary">امکانات روبان</span>
-            <h2 className="font-headline text-headline-lg text-on-surface text-balance">هر چیزی که واحد نقلیه لازم دارد، در یک جا</h2>
-            <p className="max-w-2xl font-body text-body-lg text-on-surface-variant text-pretty">
-              ابزارهای روزمره‌ی مدیریت ناوگان، ساده و کنار هم؛ بدون اکسل‌های پراکنده و فرم‌های کاغذی.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {MAJOR_FEATURES.map((f) => (
-              <article key={f.title} className="flex flex-col gap-4 rounded-lg border border-outline-variant bg-surface-container p-6">
-                <div className="flex items-center justify-between">
-                  <span className={`grid h-10 w-10 place-items-center rounded-md ${f.iconTone}`}>
-                    <MIcon name={f.icon} size={22} />
-                  </span>
-                  <span className="rounded-full border border-outline-variant bg-surface-container-high px-3 py-1 font-label text-label-sm text-on-surface-variant">{f.badge}</span>
-                </div>
-                <h3 className="font-headline text-headline-md text-on-surface">{f.title}</h3>
-                <p className="font-body text-body-md text-on-surface-variant">{f.desc}</p>
-                {f.widget === "vehicles" ? <VehicleWidget /> : <DriverWidget />}
-              </article>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {MINOR_FEATURES.map((f) => (
-              <article key={f.title} className="flex flex-col gap-3 rounded-lg border border-outline-variant bg-surface-container p-6">
-                <span className={`grid h-9 w-9 place-items-center rounded-md ${f.tone}`}>
-                  <MIcon name={f.icon} size={20} />
-                </span>
-                <h3 className="font-headline text-headline-sm text-on-surface">{f.title}</h3>
-                <p className="font-body text-body-sm text-on-surface-variant">{f.desc}</p>
-                <span className={`mt-auto font-label text-label-sm ${f.tagTone}`}>{f.tag}</span>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* Interactive Dashboard Preview */}
-        <section id="panel-preview" className="mx-auto flex max-w-7xl scroll-mt-20 flex-col gap-8 px-6 py-12">
-          <div className="flex flex-col items-center gap-3 text-center">
-            <span className="font-label text-label-md text-primary">نگاهی به داخل پنل</span>
-            <h2 className="font-headline text-headline-lg text-on-surface text-balance">یک پنل، همه‌ی بخش‌های ناوگان</h2>
-            <p className="max-w-2xl font-body text-body-lg text-on-surface-variant text-pretty">
-              ماژول‌ها را جابه‌جا کنید و ببینید هر بخش چطور کار روزانه‌ی شما را ساده‌تر می‌کند.
-            </p>
-          </div>
-          <Modules />
-        </section>
-
-        {/* 5-Step Onboarding */}
-        <section id="onboarding" className="mx-auto flex max-w-7xl scroll-mt-20 flex-col gap-8 px-6 py-12">
-          <div className="flex flex-col items-center gap-3 text-center">
-            <span className="font-label text-label-md text-primary">نحوه‌ی تهیه</span>
-            <h2 className="font-headline text-headline-lg text-on-surface text-balance">از درخواست تا راه‌اندازی، در پنج قدم</h2>
-            <p className="max-w-2xl font-body text-body-lg text-on-surface-variant text-pretty">
-              مسیر استقرار روبان شفاف و کوتاه است؛ شما روی ناوگان تمرکز کنید، بقیه با ما.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-5">
-            {STEPS.map(([step, title, desc]) => (
-              <article key={step} className="flex flex-col gap-2 rounded-lg border border-outline-variant bg-surface-container p-5">
-                <span className="font-label text-label-md text-primary tabular-nums">{step}</span>
-                <h3 className="font-headline text-headline-sm text-on-surface">{title}</h3>
-                <p className="font-body text-body-sm text-on-surface-variant">{desc}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* Pricing */}
-        <section id="pricing" className="mx-auto flex max-w-7xl scroll-mt-20 flex-col gap-8 px-6 py-12">
-          <div className="flex flex-col items-center gap-3 text-center">
-            <span className="font-label text-label-md text-primary">لایسنس سالانه</span>
-            <h2 className="font-headline text-headline-lg text-on-surface text-balance">پلنی متناسب با اندازه‌ی ناوگان شما</h2>
-            <p className="max-w-2xl font-body text-body-lg text-on-surface-variant text-pretty">
-              قیمت بر اساس تعداد خودرو و شیوه‌ی نصب اعلام می‌شود؛ بدون هزینه‌ی پنهان.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
-            {PLANS.map((p) => (
-              <article
-                key={p.name}
-                className={`flex flex-col gap-5 rounded-lg bg-surface-container p-6 ${p.main ? "border-2 border-primary" : "border border-outline-variant"}`}
-              >
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={`font-label text-label-md ${p.main ? "text-primary" : "text-on-surface-variant"}`}>{p.name}</span>
-                    {p.badge && (
-                      <span className="rounded-full border border-primary/30 bg-primary/15 px-3 py-0.5 font-label text-label-sm text-primary">{p.badge}</span>
-                    )}
-                  </div>
-                  <h3 className="font-headline text-headline-lg text-on-surface tabular-nums">{p.size}</h3>
-                  <p className="font-body text-body-sm text-on-surface-variant">{p.desc}</p>
-                </div>
-                <ul className={`flex flex-col gap-2.5 font-body text-body-md ${p.main ? "text-on-surface" : "text-on-surface-variant"}`}>
-                  {p.items.map((item) => (
-                    <li key={item} className="flex items-start gap-2">
-                      <MIcon name="check" size={16} className={`mt-0.5 ${p.main ? "text-primary" : "text-success"}`} />
-                      <span>{item}</span>
+              {[0, 1].map((k) => (
+                <ul key={k} aria-hidden={k === 1}>
+                  {CLIENTS.map((c, i) => (
+                    <li key={c}>
+                      <span className="client-mark"><Icon name={CLIENT_ICONS[i % CLIENT_ICONS.length]} size={18} /></span>
+                      {c}
                     </li>
                   ))}
                 </ul>
-                <a
-                  href="#demo-form"
-                  onClick={scrollToId("demo-form")}
-                  className={`mt-auto inline-flex items-center justify-center rounded-md px-5 py-2.5 font-label text-label-lg transition-colors duration-state-change ${
-                    p.main
-                      ? "bg-primary text-on-primary hover:bg-on-primary-container"
-                      : "border border-outline-variant bg-surface-container-high text-on-surface hover:bg-surface-container-highest"
-                  }`}
-                >
-                  استعلام قیمت
-                </a>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* FAQ */}
-        <section id="faq" className="mx-auto grid max-w-7xl scroll-mt-20 grid-cols-1 gap-10 px-6 py-12 lg:grid-cols-12">
-          <div className="flex flex-col gap-4 lg:col-span-5">
-            <span className="font-label text-label-md text-primary">پرسش‌های پرتکرار</span>
-            <h2 className="font-headline text-headline-lg text-on-surface text-balance">هر چیزی که پیش از شروع خوب است بدانید</h2>
-            <p className="font-body text-body-md text-on-surface-variant">
-              پاسخ سؤالتان را پیدا نکردید؟ در جلسه‌ی دمو مستقیم از تیم روبان بپرسید.
-            </p>
-            <a href="#demo-form" onClick={scrollToId("demo-form")} className="inline-flex items-center gap-1.5 font-label text-label-lg text-primary">
-              گفت‌وگو با کارشناس روبان
-              <MIcon name="arrow_back" size={16} />
-            </a>
-          </div>
-          <div className="flex flex-col gap-3 lg:col-span-7">
-            {FAQ.map(([q, a]) => (
-              <details key={q} className="group rounded-lg border border-outline-variant bg-surface-container p-4">
-                <summary className="flex cursor-pointer items-center justify-between gap-3 font-title text-title-md text-on-surface">
-                  <span>{q}</span>
-                  <MIcon name="expand_more" size={20} className="text-on-surface-variant transition-transform duration-state-change group-open:rotate-180" />
-                </summary>
-                <p className="mt-3 font-body text-body-md text-on-surface-variant">{a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        {/* Demo Request Form */}
-        <section id="demo-form" className="mx-auto max-w-7xl scroll-mt-20 px-6 py-12">
-          <div className="grid grid-cols-1 items-center gap-8 rounded-xl border border-outline-variant bg-surface-container p-8 lg:grid-cols-12 lg:p-10">
-            <div className="flex flex-col gap-4 lg:col-span-5">
-              <span className="font-label text-label-md text-primary">شروع همکاری</span>
-              <h2 className="font-headline text-headline-lg text-on-surface text-balance">روبان را روی ناوگان خودتان ببینید</h2>
-              <p className="font-body text-body-md text-on-surface-variant">
-                فرم را پر کنید تا برای یک جلسه‌ی دموی اختصاصی هماهنگ کنیم؛ دمو بدون هزینه است و اطلاعات شما محفوظ می‌ماند.
-              </p>
-              <ul className="flex flex-col gap-2 font-body text-body-sm text-on-surface-variant">
-                {["دموی اختصاصی با داده‌های نمونه", "بررسی نیاز ناوگان در همان جلسه", "پاسخ در کمتر از یک روز کاری"].map((t) => (
-                  <li key={t} className="flex items-center gap-2">
-                    <MIcon name="check_circle" size={16} className="text-success" />
-                    {t}
-                  </li>
-                ))}
-              </ul>
+              ))}
             </div>
-            <div className="lg:col-span-7">
+          </div>
+        </section>
+
+        <section className="stats-band" aria-label="روبان در یک نگاه">
+          <div className="wrap">
+            <div className="stats-grid">
+              {STATS.map((s, i) => <Stat key={s.label} {...s} delay={i * 90} />)}
+            </div>
+          </div>
+        </section>
+
+        <section id="features" className="section">
+          <div className="wrap">
+            <header className="head center">
+              <span className="kicker" data-in>امکانات روبان</span>
+              <h2 data-in style={{ "--d": "80ms" }}>هر چیزی که واحد نقلیه لازم دارد، در یک جا</h2>
+              <p data-in style={{ "--d": "160ms" }}>ابزارهای روزمره‌ی مدیریت ناوگان، ساده و کنار هم؛ بدون اکسل‌های پراکنده و فرم‌های کاغذی.</p>
+            </header>
+            <div className="features">
+              {FEATURES.map(({ tone, icon, title, desc, tag }, i) => (
+                <article className="feature spot" key={title} data-in style={{ "--c": `var(--${tone})`, "--d": `${120 + i * 70}ms` }}>
+                  <span className="feature-wm" aria-hidden="true"><Icon name={icon} size={150} /></span>
+                  <div className="feature-top">
+                    <span className="feature-ic"><Icon name={icon} size={24} /></span>
+                    <span className="feature-no">{pad(i + 1)}</span>
+                  </div>
+                  <h3>{title}</h3>
+                  <p>{desc}</p>
+                  {i === 0 && <FleetWidget />}
+                  {i === 1 && <DriverWidget />}
+                  <span className="feature-tag">{tag} <Icon name="arrow" size={14} /></span>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="panel" className="section alt">
+          <div className="wrap">
+            <header className="head center">
+              <span className="kicker" data-in>نگاهی به داخل پنل</span>
+              <h2 data-in style={{ "--d": "80ms" }}>یک پنل، همه‌ی بخش‌های ناوگان</h2>
+              <p data-in style={{ "--d": "160ms" }}>ماژول‌ها را جابه‌جا کنید و ببینید هر بخش چطور کار روزانه‌ی شما را ساده‌تر می‌کند.</p>
+            </header>
+            <Modules />
+          </div>
+        </section>
+
+        <section id="buy" className="section">
+          <div className="wrap">
+            <header className="head center">
+              <span className="kicker" data-in>نحوه‌ی تهیه</span>
+              <h2 data-in style={{ "--d": "80ms" }}>از درخواست تا راه‌اندازی، در پنج قدم</h2>
+              <p data-in style={{ "--d": "160ms" }}>مسیر استقرار روبان شفاف و کوتاه است؛ شما روی ناوگان تمرکز کنید، بقیه با ما.</p>
+            </header>
+            <ol className="flow">
+              {STEPS.map((s, i) => (
+                <li key={s.title} className="spot" data-in style={{ "--c": `var(--${s.tone})`, "--d": `${i * 90}ms` }}>
+                  <span className="flow-wm" aria-hidden="true"><Icon name={s.icon} size={92} /></span>
+                  <em>{pad(i + 1)}</em>
+                  <h3>{s.title}</h3>
+                  <p>{s.desc}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section id="pricing" className="section alt">
+          <div className="wrap">
+            <header className="head center">
+              <span className="kicker" data-in>لایسنس سالانه</span>
+              <h2 data-in style={{ "--d": "80ms" }}>پلنی متناسب با اندازه‌ی ناوگان شما</h2>
+              <p data-in style={{ "--d": "160ms" }}>قیمت بر اساس تعداد خودرو و شیوه‌ی نصب اعلام می‌شود؛ بدون هزینه‌ی پنهان.</p>
+            </header>
+            <div className="plans">
+              {PLANS.map((p, i) => (
+                <article key={p.name} className={`${p.main ? "plan main" : "plan"} spot`} data-in style={{ "--c": `var(--${p.tone})`, "--d": `${i * 100}ms` }}>
+                  {p.badge && <span className="plan-badge">{p.badge}</span>}
+                  <h3><span className="plan-mark"><Icon name={p.icon} size={15} /></span>{p.name}</h3>
+                  <span className="plan-meter" aria-hidden="true">{[0, 1, 2].map((k) => <i key={k} className={k < p.level ? "on" : ""} />)}</span>
+                  <strong className="plan-size">{p.size}</strong>
+                  <p className="plan-desc">{p.desc}</p>
+                  <ul>{p.items.map((item) => <li key={item}><Icon name="check" size={15} />{item}</li>)}</ul>
+                  <a className={p.main ? "btn primary" : "btn line"} href="#demo" onClick={go("demo")}>استعلام قیمت <Icon name="arrow" size={17} /></a>
+                </article>
+              ))}
+            </div>
+            <p className="plans-note" data-in><Icon name="spark" size={15} /> برای سازمان‌های چند‌شعبه‌ای یا نیازهای خاص، پلن اختصاصی هم داریم؛ در جلسه‌ی دمو درباره‌اش صحبت می‌کنیم.</p>
+          </div>
+        </section>
+
+        <section id="faq" className="section">
+          <div className="wrap split">
+            <header className="head">
+              <span className="kicker" data-in>پرسش‌های پرتکرار</span>
+              <h2 data-in style={{ "--d": "80ms" }}>هر چیزی که پیش از شروع خوب است بدانید</h2>
+              <p data-in style={{ "--d": "160ms" }}>پاسخ سؤال‌تان را پیدا نکردید؟ در جلسه‌ی دمو مستقیم از تیم روبان بپرسید.</p>
+              <a className="text-link" data-in style={{ "--d": "220ms" }} href="#demo" onClick={go("demo")}>گفت‌وگو با کارشناس روبان <Icon name="arrow" size={16} /></a>
+              <div className="faq-aside" data-in style={{ "--d": "300ms" }}>
+                <span className="faq-aside-ic"><Icon name="clock" size={20} /></span>
+                <div><b>کمتر از یک روز کاری</b><small><i /> تیم روبان پاسخ می‌دهد</small></div>
+              </div>
+            </header>
+            <div className="faq">
+              {FAQ.map(([q, a], i) => (
+                <details key={q} data-in style={{ "--d": `${i * 70}ms` }}>
+                  <summary><span className="faq-no">{pad(i + 1)}</span><span className="faq-q">{q}</span></summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="demo" className="section cta">
+          <div className="wrap">
+            <div className="cta-panel spot" data-in style={{ "--c": "var(--yellow)", "--d": "80ms" }}>
+              <div className="cta-decor" aria-hidden="true">
+                <i className="c1" /><i className="c2" />
+                <Particles count={6} />
+              </div>
+              <div className="cta-copy">
+                <span className="kicker">شروع همکاری</span>
+                <h2>روبان را روی ناوگان خودتان ببینید</h2>
+                <p>فرم را پر کنید تا برای یک جلسه‌ی دموی اختصاصی هماهنگ کنیم. دمو بدون هزینه است و اطلاعات شما محفوظ می‌ماند.</p>
+                <ul className="cta-points">
+                  <li><span className="tone-green"><Icon name="check" size={15} /></span> دموی اختصاصی با داده‌های نمونه</li>
+                  <li><span className="tone-yellow"><Icon name="check" size={15} /></span> بررسی نیاز ناوگان در همان جلسه</li>
+                  <li><span className="tone-orange"><Icon name="check" size={15} /></span> پاسخ در کمتر از یک روز کاری</li>
+                </ul>
+              </div>
               <DemoForm />
             </div>
           </div>
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-outline-variant bg-surface-container-low py-10">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-6 md:grid-cols-3">
-          <div className="flex flex-col gap-3">
-            <span className="font-headline text-headline-md text-on-surface">روبان</span>
-            <p className="font-body text-body-sm text-on-surface-variant">
-              روبان، نبض هوشمند ناوگان سازمانی؛ خودرو، راننده و مأموریت را در یک پنل یکپارچه کنار هم داشته باشید.
-            </p>
-            <div className="flex flex-wrap gap-2 pt-1">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container px-3 py-1 font-label text-label-sm text-on-surface-variant">
-                <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" /> لایسنس سالانه
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container px-3 py-1 font-label text-label-sm text-on-surface-variant">
-                <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" /> پشتیبانی و آموزش
-              </span>
-            </div>
+      <footer className="footer">
+        <div className="wrap foot-grid">
+          <div className="foot-brand">
+            <Logo />
+            <p>روبان؛ نبض هوشمند ناوگان سازمانی. خودرو، راننده و مأموریت را در یک پنل یکپارچه کنار هم داشته باشید.</p>
+            <div className="foot-chips"><span className="tone-green"><i /> لایسنس سالانه</span><span className="tone-yellow"><i /> پشتیبانی آموزش</span></div>
           </div>
-          <div className="flex flex-col gap-2">
-            <span className="font-label text-label-lg text-on-surface">دسترسی سریع</span>
-            {NAV.map(([label, id]) => (
-              <a key={id} href={`#${id}`} onClick={scrollToId(id)} className="font-body text-body-sm text-on-surface-variant transition-colors duration-state-change hover:text-on-surface">
-                {label}
-              </a>
-            ))}
-            <a href={LOGIN_HREF} className="font-body text-body-sm text-on-surface-variant transition-colors duration-state-change hover:text-on-surface">ورود به پنل</a>
+          <div>
+            <h3>دسترسی سریع</h3>
+            <nav className="foot-links" aria-label="دسترسی سریع">
+              {NAV.map(([t, id]) => <a key={id} href={`#${id}`} onClick={go(id)}>{t}</a>)}
+              <a href="#demo" onClick={go("demo")}>درخواست دمو</a>
+              <a href={LOGIN_HREF}>ورود به پنل</a>
+            </nav>
           </div>
-          <div className="flex flex-col gap-2">
-            <span className="font-label text-label-lg text-on-surface">تماس با ما</span>
-            <span className="font-body text-body-sm text-on-surface-variant tabular-nums">شماره تماس: ۰۲۱-۸۸۰۰۰۰۰۰</span>
-            <span className="font-body text-body-sm text-on-surface-variant">نشانی ایمیل: info@roban.ir</span>
-            <span className="font-body text-body-sm text-on-surface-variant">تهران، خیابان ولیعصر</span>
+          <div>
+            <h3>تماس با ما</h3>
+            <ul className="contact-list">
+              <li><span className="tone-orange"><Icon name="phone" size={17} /></span><span>[شماره‌ی تماس]</span></li>
+              <li><span className="tone-yellow"><Icon name="mail" size={17} /></span><span>[نشانی ایمیل]</span></li>
+              <li><span className="tone-green"><Icon name="pin" size={17} /></span><span>[آدرس شرکت]</span></li>
+            </ul>
           </div>
         </div>
-        <div className="mx-auto mt-8 flex max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-outline-variant px-6 pt-6 text-on-surface-variant">
-          <span className="font-body text-body-sm tabular-nums">© ۱۴۰۵ روبان. همه‌ی حقوق محفوظ است.</span>
-          <span className="font-body text-body-sm">سامانه‌ی مدیریت ناوگان سازمانی</span>
+        <div className="wrap copy">
+          <span>© ۱۴۰۵ روبان. همه‌ی حقوق محفوظ است.</span>
+          <span>سامانه‌ی مدیریت ناوگان سازمانی</span>
         </div>
+        <div className="foot-mark" aria-hidden="true">روبان</div>
       </footer>
+
+      <button ref={toTopRef} type="button" className={`to-top ${past ? "show" : ""}`} aria-label="بازگشت به بالای صفحه" onClick={toTop}>
+        <span><Icon name="up" size={18} /></span>
+      </button>
     </div>
   );
 }

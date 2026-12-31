@@ -1,18 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import MIcon from "../MIcon";
+import Icon from "../Icon";
 import Modal from "./Modal";
 import { usePanel } from "./PanelStore";
 import { ORG_PLANS, ORG_STATUS, fa } from "./data";
-import {
-  BTN_PRIMARY_SM, BTN_SECONDARY_SM, Card, EmptyState, Field, FilterChip, FORM_GRID, INPUT, INPUT_ERR,
-  MODAL_FOOT, MiniStat, Notice, PageHeader, Pill, SearchInput, TD, TH,
-} from "./ui";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const USERNAME_RE = /^[a-zA-Z0-9._-]{3,}$/;
-const FILTERS = ["all", "active", "inactive"];
+const STATUS_FILTERS = ["all", "active", "inactive"];
 
 // مدیران سازمان‌ها: فقط حساب اصلی هر سازمان (بدون کاربران ناوگان مانند رانندگان و مدیر ناوگان).
 export default function Users() {
@@ -73,109 +69,131 @@ export default function Users() {
 
   return (
     <>
-      <PageHeader
-        kicker="مدیریت سامانه"
-        accent="yellow"
-        title="مدیران سازمان‌ها"
-        desc="حساب اصلی هر سازمان که مدیر کل با آن در ارتباط است؛ فقط همین حساب‌ها این‌جا دیده می‌شوند و می‌توانید دسترسی‌شان را فعال یا غیرفعال کنید. کاربران ناوگان (مدیر ناوگان و رانندگان) در پنل خود سازمان مدیریت می‌شوند."
-        actions={
-          <button type="button" className={BTN_PRIMARY_SM} onClick={() => setOpen(true)}>
-            <MIcon name="add" size={17} /> افزودن مدیر سازمان
-          </button>
-        }
-      />
-
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="خلاصه‌ی مدیران سازمان‌ها">
-        <MiniStat tone="yellow" icon="key" label="کل مدیران سازمان‌ها" value={fa(counts.all)} />
-        <MiniStat tone="green" icon="check_circle" label="فعال" value={fa(counts.active)} />
-        <MiniStat tone="orange" icon="lock" label="غیرفعال" value={fa(counts.inactive)} />
-        <MiniStat tone="red" icon="business" label="سازمان بدون مدیر فعال" value={fa(orgsWithoutManager)} />
-      </section>
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="فیلتر وضعیت مدیران سازمان‌ها">
-          {FILTERS.map((id) => (
-            <FilterChip key={id} active={statusFilter === id} count={fa(counts[id])} onClick={() => setStatusFilter(id)}>
-              {id === "all" ? "همه" : id === "active" ? "فعال" : "غیرفعال"}
-            </FilterChip>
-          ))}
+      <div className="pn-head">
+        <div>
+          <span className="pn-kicker"><i aria-hidden="true" /> مدیریت سامانه</span>
+          <h1>مدیران سازمان‌ها</h1>
+          <p>حساب اصلی هر سازمان که مدیر کل با آن در ارتباط است؛ فقط همین حساب‌ها این‌جا دیده می‌شوند و می‌توانید دسترسی‌شان را فعال یا غیرفعال کنید. کاربران ناوگان (مدیر ناوگان و رانندگان) در پنل خود سازمان مدیریت می‌شوند.</p>
         </div>
-        <SearchInput
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="جست‌وجوی نام، ایمیل یا سازمان"
-          ariaLabel="جست‌وجوی مدیر سازمان"
-        />
+        <div className="pn-actions">
+          <button type="button" className="btn small primary" onClick={() => setOpen(true)}>
+            <Icon name="plus" size={17} /> افزودن مدیر سازمان
+          </button>
+        </div>
       </div>
 
-      <Notice text={notice} onClose={() => setNotice("")} />
+      <section className="pn-mini-stats" aria-label="خلاصه‌ی مدیران سازمان‌ها">
+        <div className="pn-mini tone-yellow">
+          <span className="pn-mini-ic" aria-hidden="true"><Icon name="key" size={18} /></span>
+          <span><small>کل مدیران سازمان‌ها</small><b>{fa(counts.all)}</b></span>
+        </div>
+        <div className="pn-mini tone-green">
+          <span className="pn-mini-ic" aria-hidden="true"><Icon name="check" size={18} /></span>
+          <span><small>فعال</small><b>{fa(counts.active)}</b></span>
+        </div>
+        <div className="pn-mini tone-orange">
+          <span className="pn-mini-ic" aria-hidden="true"><Icon name="lock" size={18} /></span>
+          <span><small>غیرفعال</small><b>{fa(counts.inactive)}</b></span>
+        </div>
+        <div className="pn-mini tone-red">
+          <span className="pn-mini-ic" aria-hidden="true"><Icon name="building" size={18} /></span>
+          <span><small>سازمان بدون مدیر فعال</small><b>{fa(orgsWithoutManager)}</b></span>
+        </div>
+      </section>
 
-      {filtered.length === 0 ? (
-        <EmptyState
-          icon="search"
-          title="مدیری با این مشخصات پیدا نشد"
-          desc="فیلتر وضعیت یا عبارت جست‌وجو را تغییر دهید."
-          action={<button type="button" className={BTN_SECONDARY_SM} onClick={resetFilters}>پاک کردن فیلترها</button>}
-        />
-      ) : (
-        <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-right">
-              <thead className="border-b border-outline-variant bg-surface-container-low">
+      <div className="pn-toolbar">
+        <div className="pn-chips" role="group" aria-label="فیلتر وضعیت مدیران سازمان‌ها">
+          {STATUS_FILTERS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className={`pn-chip${statusFilter === id ? " on" : ""}`}
+              aria-pressed={statusFilter === id}
+              onClick={() => setStatusFilter(id)}
+            >
+              {id === "all" ? "همه" : id === "active" ? "فعال" : "غیرفعال"}
+              <b>{fa(counts[id])}</b>
+            </button>
+          ))}
+        </div>
+        <div className="pn-search">
+          <Icon name="search" size={16} />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="جست‌وجوی نام، ایمیل یا سازمان"
+            aria-label="جست‌وجوی مدیر سازمان"
+          />
+        </div>
+      </div>
+
+      {notice && (
+        <div className="pn-notice" role="status">
+          <Icon name="check" size={16} />
+          <span>{notice}</span>
+          <button type="button" onClick={() => setNotice("")} aria-label="بستن پیام">
+            <Icon name="close" size={14} />
+          </button>
+        </div>
+      )}
+
+      <div className="pn-table-wrap">
+        {filtered.length === 0 ? (
+          <div className="pn-empty">
+            <span className="pn-empty-ic" aria-hidden="true"><Icon name="search" size={24} /></span>
+            <b>مدیری با این مشخصات پیدا نشد</b>
+            <p>فیلتر وضعیت یا عبارت جست‌وجو را تغییر دهید.</p>
+            <button type="button" className="btn small line" onClick={resetFilters}>پاک کردن فیلترها</button>
+          </div>
+        ) : (
+          <div className="pn-table-scroll">
+            <table className="pn-table pn-table-managers">
+              <thead>
                 <tr>
-                  <th className={TH}>مدیر سازمان</th>
-                  <th className={TH}>سازمان</th>
-                  <th className={TH}>وضعیت</th>
-                  <th className={TH}>آخرین ورود</th>
-                  <th className={TH}>اقدام</th>
+                  <th>مدیر سازمان</th>
+                  <th>سازمان</th>
+                  <th>وضعیت</th>
+                  <th>آخرین ورود</th>
+                  <th>اقدام</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-outline-variant/70">
+              <tbody>
                 {filtered.map((u) => {
                   const org = orgById[u.orgId];
                   return (
-                    <tr key={u.id} className="transition-colors duration-state-change hover:bg-surface-container-high/40">
-                      <td className={TD}>
-                        <div className="flex items-center gap-3">
-                          <span
-                            className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border font-label text-label-md ${
-                              u.active
-                                ? "border-primary/30 bg-primary-container text-on-primary-container"
-                                : "border-outline-variant bg-surface-container-high text-on-surface-variant"
-                            }`}
-                            aria-hidden="true"
-                          >
-                            {u.name.slice(0, 1)}
-                          </span>
-                          <div className="min-w-0">
-                            <b className="block whitespace-nowrap font-label text-label-lg text-on-surface">{u.name}</b>
-                            <small className="block font-mono text-mono-sm text-on-surface-variant" dir="ltr">{u.username}</small>
+                    <tr key={u.id}>
+                      <td data-label="مدیر سازمان" data-primary>
+                        <div className={`pn-driver tone-${u.active ? "green" : "muted"}`}>
+                          <span className="pn-dr-av" aria-hidden="true">{u.name.slice(0, 1)}</span>
+                          <div>
+                            <b>{u.name}</b>
+                            <small className="pn-username">{u.username}</small>
                           </div>
                         </div>
                       </td>
-                      <td className={TD}>
-                        <b className="block whitespace-nowrap font-label text-label-lg text-on-surface">{org?.name || "—"}</b>
-                        <small className="block whitespace-nowrap font-body text-body-sm text-on-surface-variant">
-                          {org ? `طرح ${ORG_PLANS[org.plan]?.label || "—"} · ${ORG_STATUS[org.status]?.label || "—"}` : "سازمان حذف‌شده"}
-                        </small>
+                      <td data-label="سازمان">
+                        <span className="pn-org-due">
+                          <b>{org?.name || "—"}</b>
+                          <small>{org ? `طرح ${ORG_PLANS[org.plan]?.label || "—"} · ${ORG_STATUS[org.status]?.label || "—"}` : "سازمان حذف‌شده"}</small>
+                        </span>
                       </td>
-                      <td className={TD}>
-                        <Pill tone={u.active ? "green" : "muted"} dot>{u.active ? "فعال" : "غیرفعال"}</Pill>
+                      <td data-label="وضعیت">
+                        <span className={`pn-pill tone-${u.active ? "green" : "muted"}`}>
+                          <i aria-hidden="true" />{u.active ? "فعال" : "غیرفعال"}
+                        </span>
                       </td>
-                      <td className={`${TD} whitespace-nowrap text-on-surface-variant`}>{u.lastLogin}</td>
-                      <td className={TD}>
-                        <button
-                          type="button"
-                          onClick={() => toggle(u)}
-                          className={
-                            u.active
-                              ? "inline-flex items-center gap-1 rounded-md border border-error/35 bg-error-container px-2.5 py-1.5 font-label text-label-md text-on-error-container transition-colors duration-state-change hover:border-error/60"
-                              : "inline-flex items-center gap-1 rounded-md border border-success/35 bg-success-container px-2.5 py-1.5 font-label text-label-md text-on-success-container transition-colors duration-state-change hover:border-success/60"
-                          }
-                        >
-                          <MIcon name={u.active ? "block" : "check"} size={14} />
-                          {u.active ? "غیرفعال‌سازی" : "فعال‌سازی"}
-                        </button>
+                      <td data-label="آخرین ورود">{u.lastLogin}</td>
+                      <td data-label="اقدام" data-primary>
+                        <div className="pn-rowacts">
+                          <button
+                            type="button"
+                            className={`pn-act ${u.active ? "danger" : "go"}`}
+                            onClick={() => toggle(u)}
+                          >
+                            {u.active ? "غیرفعال‌سازی" : "فعال‌سازی"}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -183,8 +201,8 @@ export default function Users() {
               </tbody>
             </table>
           </div>
-        </Card>
-      )}
+        )}
+      </div>
 
       <Modal
         open={open}
@@ -238,12 +256,13 @@ function NewManagerForm({ users, orgs, onDone, onCancel }) {
   };
 
   return (
-    <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
-      <div className={FORM_GRID}>
-        <Field label="نام و نام خانوادگی" htmlFor="nu-name" full error={errors.name} errorId="nu-name-err">
+    <form className="pn-form" onSubmit={submit} noValidate>
+      <div className="pn-form-grid">
+        <div className={`pn-field full${errors.name ? " err" : ""}`}>
+          <label htmlFor="nu-name">نام و نام خانوادگی</label>
           <input
             id="nu-name"
-            className={errors.name ? INPUT_ERR : INPUT}
+            className="pn-input"
             type="text"
             value={name}
             onChange={(e) => { setName(e.target.value); clearError("name"); }}
@@ -252,12 +271,14 @@ function NewManagerForm({ users, orgs, onDone, onCancel }) {
             aria-invalid={errors.name ? "true" : undefined}
             aria-describedby={errors.name ? "nu-name-err" : undefined}
           />
-        </Field>
+          {errors.name && <span className="pn-err" id="nu-name-err">{errors.name}</span>}
+        </div>
 
-        <Field label="ایمیل سازمانی" htmlFor="nu-username" full error={errors.username} errorId="nu-username-err">
+        <div className={`pn-field full${errors.username ? " err" : ""}`}>
+          <label htmlFor="nu-username">ایمیل سازمانی</label>
           <input
             id="nu-username"
-            className={`${errors.username ? INPUT_ERR : INPUT} text-left font-mono text-mono-sm`}
+            className="pn-input"
             type="text"
             dir="ltr"
             autoCapitalize="none"
@@ -268,25 +289,14 @@ function NewManagerForm({ users, orgs, onDone, onCancel }) {
             aria-invalid={errors.username ? "true" : undefined}
             aria-describedby={errors.username ? "nu-username-err" : undefined}
           />
-        </Field>
+          {errors.username && <span className="pn-err" id="nu-username-err">{errors.username}</span>}
+        </div>
 
-        <Field
-          label="سازمان"
-          htmlFor="nu-org"
-          full
-          error={errors.orgId}
-          errorId="nu-org-err"
-          hint={
-            selectedOrg
-              ? hasActiveManager
-                ? `سازمان «${selectedOrg.name}» در حال حاضر مدیر فعال دارد؛ حساب جدید به‌عنوان مدیر دیگر همین سازمان ثبت می‌شود.`
-                : `سازمان «${selectedOrg.name}» مدیر فعال ندارد؛ این حساب دسترسی مدیریت سازمان را باز می‌کند.`
-              : "فقط سازمان‌های مشترک در سامانه قابل انتخاب‌اند."
-          }
-        >
+        <div className={`pn-field full${errors.orgId ? " err" : ""}`}>
+          <label htmlFor="nu-org">سازمان</label>
           <select
             id="nu-org"
-            className={errors.orgId ? INPUT_ERR : INPUT}
+            className="pn-input"
             value={orgId}
             onChange={(e) => {
               setOrgId(e.target.value);
@@ -302,12 +312,20 @@ function NewManagerForm({ users, orgs, onDone, onCancel }) {
               </option>
             ))}
           </select>
-        </Field>
+          <small className="pn-hint">
+            {selectedOrg
+              ? hasActiveManager
+                ? `سازمان «${selectedOrg.name}» در حال حاضر مدیر فعال دارد؛ حساب جدید به‌عنوان مدیر دیگر همین سازمان ثبت می‌شود.`
+                : `سازمان «${selectedOrg.name}» مدیر فعال ندارد؛ این حساب دسترسی مدیریت سازمان را باز می‌کند.`
+              : "فقط سازمان‌های مشترک در سامانه قابل انتخاب‌اند."}
+          </small>
+          {errors.orgId && <span className="pn-err" id="nu-org-err">{errors.orgId}</span>}
+        </div>
       </div>
 
-      <div className={MODAL_FOOT}>
-        <button type="button" className={BTN_SECONDARY_SM} onClick={onCancel}>انصراف</button>
-        <button type="submit" className={BTN_PRIMARY_SM}><MIcon name="add" size={16} /> افزودن مدیر سازمان</button>
+      <div className="pn-modal-foot">
+        <button type="button" className="btn small line" onClick={onCancel}>انصراف</button>
+        <button type="submit" className="btn small primary"><Icon name="plus" size={16} /> افزودن مدیر سازمان</button>
       </div>
     </form>
   );

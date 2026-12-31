@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Icon from "../Icon";
 
 // پنجره‌ی گفت‌وگو با بستن از طریق Escape، کلیک روی پس‌زمینه، نگه‌داشتن فوکوس داخل کادر و بازگرداندن فوکوس.
-export default function Modal({ open, onClose, title, subtitle, labelledBy = "pn-modal-title", children, wide = false }) {
+export default function Modal({ open, onClose, title, subtitle, labelledBy = "pn-modal-title", children }) {
   const boxRef = useRef(null);
   const restoreRef = useRef(null);
   const closeRef = useRef(onClose);
@@ -63,29 +64,18 @@ export default function Modal({ open, onClose, title, subtitle, labelledBy = "pn
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/70 p-4" onMouseDown={onBackdrop}>
-      <div
-        ref={boxRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={labelledBy}
-        className={`my-auto flex max-h-[92vh] w-full flex-col overflow-hidden rounded-xl border border-outline-variant bg-surface-container shadow-2xl ${wide ? "max-w-3xl" : "max-w-lg"}`}
-      >
-        <div className="flex items-start justify-between gap-4 border-b border-outline-variant px-6 py-4">
-          <div className="min-w-0">
-            <h2 id={labelledBy} className="font-headline text-headline-md text-on-surface">{title}</h2>
-            {subtitle && <p className="mt-1 font-body text-body-sm text-on-surface-variant">{subtitle}</p>}
+    <div className="pn-modal-ov" onMouseDown={onBackdrop}>
+      <div className="pn-modal" role="dialog" aria-modal="true" aria-labelledby={labelledBy} ref={boxRef}>
+        <div className="pn-modal-head">
+          <div>
+            <h2 id={labelledBy}>{title}</h2>
+            {subtitle && <p>{subtitle}</p>}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="بستن"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-outline-variant bg-surface-container-high text-on-surface-variant transition-colors duration-state-change hover:text-on-surface"
-          >
-            <span className="material-symbols-outlined" style={{ fontSize: 18, width: 18, height: 18 }} aria-hidden="true">close</span>
+          <button type="button" className="pn-modal-x" onClick={onClose} aria-label="بستن">
+            <Icon name="close" size={18} />
           </button>
         </div>
-        <div className="overflow-y-auto p-6">{children}</div>
+        {children}
       </div>
     </div>
   );
