@@ -84,3 +84,21 @@ npm run build && npm start   # نسخه‌ی نهایی
 - `components/DemoForm.jsx` فرم درخواست دمو و اتصال به API جنگو
 - `components/Logo.jsx` و `components/Icon.jsx` نشان و آیکون‌ها
 - `components/Console.jsx` و `components/Scene.jsx` نسخه‌ی قدیمی نمایش سه‌بعدی؛ در صفحه‌ی فعلی استفاده نمی‌شوند.
+
+## دیپلوی روی GitHub Pages
+
+- **نسخه‌ی نمایشی آنلاین:** https://ramanmg90.github.io/roban/
+- **مخزن:** https://github.com/Ramanmg90/roban
+
+گردش کار `.github/workflows/deploy-pages.yml` با هر push روی شاخه‌ی `main` سایت را به‌صورت استاتیک می‌سازد و روی GitHub Pages منتشر می‌کند. در این حالت:
+
+- `NEXT_OUTPUT=export` خروجی استاتیک را در `frontend/out/` می‌سازد.
+- `NEXT_PUBLIC_BASE_PATH=/roban` پیشوند مسیر سایت را تنظیم می‌کند؛ `next/link` و `next/navigation` آن را خودکار اعمال می‌کنند و لینک‌های ثابت در `Logo`، `Landing` و `Login` هم با همین متغیر هماهنگ می‌شوند.
+- `NEXT_PUBLIC_API_URL` تنظیم نشده است؛ بنابراین سایت آنلاین در «حالت نمایشی» (بدون بک‌اند) اجرا می‌شود و هر سه پنل از صفحه‌ی ورود قابل مشاهده‌اند.
+
+ساخت دستی خروجی استاتیک (در bash):
+
+```bash
+cd frontend
+NEXT_OUTPUT=export NEXT_PUBLIC_BASE_PATH=/roban npm run build
+```
