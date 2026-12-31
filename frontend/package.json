@@ -1,0 +1,20 @@
+{
+  "name": "roban-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "preview:html": "node preview/build.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/vazirmatn": "^6.0.2",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
