@@ -1,6 +1,7 @@
 import "../panel/panel.css";
 import "../panel/panel-pages.css";
 import "../panel/panel-responsive.css";
+import "../panel/panel-pwa.css";
 import PanelShell from "../../components/panel/Shell";
 
 export const metadata = {
