@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Icon from "../Icon";
+import MIcon from "../MIcon";
 import { FLEET_COUNTS, FLEET_TOTAL, VEHICLES, fa } from "./data";
 import { downloadCSV } from "./csv";
+import { BTN_SECONDARY_SM, Card, EmptyState, FilterChip, PageHeader, Pager, Pill, SearchInput, TD, TH, toneOf } from "./ui";
 
 const FILTERS = [
   { id: "all", label: "همه" },
@@ -44,126 +45,110 @@ export default function Vehicles() {
 
   return (
     <>
-      <div className="pn-head">
-        <div>
-          <span className="pn-kicker"><i aria-hidden="true" /> ناوگان</span>
-          <h1>خودروها</h1>
-          <p>پرونده‌ی {fa(FLEET_TOTAL)} خودرو؛ وضعیت، راننده، کیلومتر و سوخت هر خودرو را یک‌جا ببینید.</p>
-        </div>
-        <div className="pn-actions">
-          <button type="button" className="btn small line" onClick={exportCSV} disabled={filtered.length === 0}>
-            <Icon name="download" size={16} /> خروجی CSV
+      <PageHeader
+        kicker="ناوگان"
+        title="خودروها"
+        desc={`پرونده‌ی ${fa(FLEET_TOTAL)} خودرو؛ وضعیت، راننده، کیلومتر و سوخت هر خودرو را یک‌جا ببینید.`}
+        actions={
+          <button type="button" className={BTN_SECONDARY_SM} onClick={exportCSV} disabled={filtered.length === 0}>
+            <MIcon name="download" size={16} /> خروجی CSV
           </button>
-        </div>
-      </div>
+        }
+      />
 
-      <div className="pn-toolbar">
-        <div className="pn-chips" role="group" aria-label="فیلتر وضعیت خودروها">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="فیلتر وضعیت خودروها">
           {FILTERS.map((f) => (
-            <button
+            <FilterChip
               key={f.id}
-              type="button"
-              className={`pn-chip${tone === f.id ? " on" : ""}${f.id !== "all" ? ` tone-${f.id}` : ""}`}
-              aria-pressed={tone === f.id}
+              active={tone === f.id}
+              tone={f.id === "all" ? undefined : f.id}
+              count={fa(f.id === "all" ? FLEET_TOTAL : FLEET_COUNTS[f.id])}
               onClick={() => pickTone(f.id)}
             >
-              {f.id !== "all" && <i aria-hidden="true" />}
               {f.label}
-              <b>{fa(f.id === "all" ? FLEET_TOTAL : FLEET_COUNTS[f.id])}</b>
-            </button>
+            </FilterChip>
           ))}
         </div>
-        <div className="pn-search">
-          <Icon name="search" size={16} />
-          <input
-            type="search"
-            value={query}
-            onChange={onSearch}
-            placeholder="جست‌وجوی خودرو، راننده یا پلاک"
-            aria-label="جست‌وجوی خودرو"
-          />
-        </div>
+        <SearchInput
+          value={query}
+          onChange={onSearch}
+          placeholder="جست‌وجوی خودرو، راننده یا پلاک"
+          ariaLabel="جست‌وجوی خودرو"
+        />
       </div>
 
-      <div className="pn-table-wrap">
-        {filtered.length === 0 ? (
-          <div className="pn-empty">
-            <span className="pn-empty-ic" aria-hidden="true"><Icon name="search" size={24} /></span>
-            <b>خودرویی با این مشخصات پیدا نشد</b>
-            <p>فیلتر وضعیت یا عبارت جست‌وجو را تغییر دهید.</p>
-            <button type="button" className="btn small line" onClick={reset}>پاک کردن فیلترها</button>
-          </div>
-        ) : (
-          <>
-            <div className="pn-table-scroll">
-              <table className="pn-table">
-                <thead>
-                  <tr>
-                    <th>خودرو</th>
-                    <th>راننده</th>
-                    <th>وضعیت</th>
-                    <th>کیلومتر</th>
-                    <th>سوخت</th>
-                    <th>سررسید سرویس</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((v) => {
-                    const fuelTone = v.fuel >= 50 ? "green" : v.fuel >= 25 ? "yellow" : "red";
-                    return (
-                      <tr key={v.id}>
-                        <td data-label="خودرو" data-primary>
-                          <div className={`pn-car tone-${v.tone}`}>
-                            <span className="pn-car-ic" aria-hidden="true"><Icon name="car" size={17} /></span>
-                            <div>
-                              <b>{v.name}</b>
-                              <small>{v.type} · {v.plate}</small>
-                            </div>
+      {filtered.length === 0 ? (
+        <EmptyState
+          icon="search"
+          title="خودرویی با این مشخصات پیدا نشد"
+          desc="فیلتر وضعیت یا عبارت جست‌وجو را تغییر دهید."
+          action={<button type="button" className={BTN_SECONDARY_SM} onClick={reset}>پاک کردن فیلترها</button>}
+        />
+      ) : (
+        <Card className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-right">
+              <thead className="border-b border-outline-variant bg-surface-container-low">
+                <tr>
+                  <th className={TH}>خودرو</th>
+                  <th className={TH}>راننده</th>
+                  <th className={TH}>وضعیت</th>
+                  <th className={TH}>کیلومتر</th>
+                  <th className={TH}>سوخت</th>
+                  <th className={TH}>سررسید سرویس</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-outline-variant/70">
+                {rows.map((v) => {
+                  const vt = toneOf(v.tone);
+                  const fuelTone = v.fuel >= 50 ? "green" : v.fuel >= 25 ? "yellow" : "red";
+                  const ft = toneOf(fuelTone);
+                  return (
+                    <tr key={v.id} className="transition-colors duration-state-change hover:bg-surface-container-high/40">
+                      <td className={TD}>
+                        <div className="flex items-center gap-3">
+                          <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-md border ${vt.border} ${vt.bg} ${vt.text}`} aria-hidden="true">
+                            <MIcon name="directions_car" size={18} />
+                          </span>
+                          <div className="min-w-0">
+                            <b className="block whitespace-nowrap font-label text-label-lg text-on-surface">{v.name}</b>
+                            <small className="block whitespace-nowrap font-body text-body-sm text-on-surface-variant tabular-nums">{v.type} · {v.plate}</small>
                           </div>
-                        </td>
-                        <td data-label="راننده">{v.driver}</td>
-                        <td data-label="وضعیت"><span className={`pn-pill tone-${v.tone}`}><i aria-hidden="true" />{v.status}</span></td>
-                        <td data-label="کیلومتر">{fa(v.km)} <small className="pn-unit">کیلومتر</small></td>
-                        <td data-label="سوخت">
-                          <span className={`pn-fuel tone-${fuelTone}`}>
-                            <span className="pn-fuel-bar" aria-hidden="true"><i style={{ "--w": `${v.fuel}%` }} /></span>
-                            <b>{fa(v.fuel)}٪</b>
+                        </div>
+                      </td>
+                      <td className={`${TD} whitespace-nowrap`}>{v.driver}</td>
+                      <td className={TD}><Pill tone={v.tone} dot>{v.status}</Pill></td>
+                      <td className={`${TD} whitespace-nowrap tabular-nums`}>
+                        {fa(v.km)} <small className="font-body text-body-sm text-on-surface-variant">کیلومتر</small>
+                      </td>
+                      <td className={TD}>
+                        <span className="flex min-w-[110px] items-center gap-2">
+                          <span className="block h-1.5 flex-1 overflow-hidden rounded-full bg-surface-container-high" aria-hidden="true">
+                            <i className={`block h-full rounded-full ${ft.bar}`} style={{ width: `${v.fuel}%` }} />
                           </span>
-                        </td>
-                        <td data-label="سررسید سرویس">
-                          <span className={v.serviceLeft <= 600 ? "pn-soon" : ""}>
-                            {fa(v.serviceLeft)} <small className="pn-unit">کیلومتر</small>
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="pn-pager">
-              <span>نمایش {fa(start + 1)} تا {fa(Math.min(start + PAGE_SIZE, filtered.length))} از {fa(filtered.length)} خودرو</span>
-              <div className="pn-pager-btns">
-                <button type="button" className="pn-pg pn-pg-txt" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>قبلی</button>
-                {Array.from({ length: pageCount }, (_, i) => i + 1).map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    className={`pn-pg${p === currentPage ? " on" : ""}`}
-                    aria-label={`صفحه‌ی ${fa(p)}`}
-                    aria-current={p === currentPage ? "page" : undefined}
-                    onClick={() => setPage(p)}
-                  >
-                    {fa(p)}
-                  </button>
-                ))}
-                <button type="button" className="pn-pg pn-pg-txt" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>بعدی</button>
-              </div>
-            </div>
-          </>
-        )}
-      </div>
+                          <b className={`shrink-0 font-mono text-mono-sm tabular-nums ${ft.text}`}>{fa(v.fuel)}٪</b>
+                        </span>
+                      </td>
+                      <td className={`${TD} whitespace-nowrap tabular-nums`}>
+                        <span className={v.serviceLeft <= 600 ? "font-label text-label-md text-warning" : ""}>
+                          {fa(v.serviceLeft)} <small className="font-body text-body-sm text-on-surface-variant">کیلومتر</small>
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <Pager
+            page={currentPage}
+            pageCount={pageCount}
+            onPage={setPage}
+            summary={`نمایش ${fa(start + 1)} تا ${fa(Math.min(start + PAGE_SIZE, filtered.length))} از ${fa(filtered.length)} خودرو`}
+          />
+        </Card>
+      )}
     </>
   );
 }

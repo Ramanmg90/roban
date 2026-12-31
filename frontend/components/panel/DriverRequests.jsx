@@ -1,11 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Icon from "../Icon";
+import MIcon from "../MIcon";
 import { usePanel } from "./PanelStore";
 import {
   DRIVER_ME, REQUEST_CATEGORIES, REQUEST_STATUS, REQUEST_URGENCY, VEHICLES, categoryIcon, fa,
 } from "./data";
+import {
+  BTN_PRIMARY, Card, CardHead, EmptyState, Field, INPUT, Notice, PageHeader, Pill, catIcon, toneOf,
+} from "./ui";
 
 const URGENCY_KEYS = ["normal", "soon", "urgent"];
 
@@ -46,40 +49,28 @@ export default function DriverRequests() {
 
   return (
     <>
-      <div className="pn-head">
-        <div>
-          <span className="pn-kicker"><i aria-hidden="true" /> پنل راننده</span>
-          <h1>درخواست‌ها و گزارش‌ها</h1>
-          <p>مشکل خودرو یا درخواست سرویس را برای مدیر ناوگان ثبت کنید و وضعیت بررسی آن را دنبال کنید.</p>
-        </div>
-      </div>
+      <PageHeader
+        kicker="پنل راننده"
+        title="درخواست‌ها و گزارش‌ها"
+        desc="مشکل خودرو یا درخواست سرویس را برای مدیر ناوگان ثبت کنید و وضعیت بررسی آن را دنبال کنید."
+      />
 
-      {notice && (
-        <div className="pn-notice" role="status">
-          <Icon name="check" size={16} />
-          <span>{notice}</span>
-          <button type="button" onClick={() => setNotice("")} aria-label="بستن پیام">
-            <Icon name="close" size={14} />
-          </button>
-        </div>
-      )}
+      <Notice text={notice} onClose={() => setNotice("")} />
 
-      <div className="drv-req-grid">
-        <section className="pn-card" aria-labelledby="drv-req-form-title">
-          <div className="pn-card-head">
-            <div>
-              <h2 id="drv-req-form-title">ثبت درخواست جدید</h2>
-              <p>برای {car.name} · پلاک {car.plate}</p>
-            </div>
-            <span className="pn-chip-static">درخواست راننده</span>
-          </div>
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-5">
+        <Card aria-labelledby="drv-req-form-title" className="xl:col-span-2">
+          <CardHead
+            id="drv-req-form-title"
+            title="ثبت درخواست جدید"
+            desc={`برای ${car.name} · پلاک ${car.plate}`}
+            aside={<span className="rounded-full border border-outline-variant bg-surface-container-high px-3 py-1 font-label text-label-sm text-on-surface-variant">درخواست راننده</span>}
+          />
 
-          <form className="pn-form drv-req-form" onSubmit={submit} noValidate>
-            <div className={`pn-field${errors.title ? " err" : ""}`}>
-              <label htmlFor="rq-title">موضوع درخواست</label>
+          <form className="flex flex-col gap-4 p-5" onSubmit={submit} noValidate>
+            <Field label="موضوع درخواست" htmlFor="rq-title" error={errors.title} errorId="rq-title-err">
               <input
                 id="rq-title"
-                className="pn-input"
+                className={INPUT}
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -87,15 +78,13 @@ export default function DriverRequests() {
                 aria-invalid={errors.title ? "true" : undefined}
                 aria-describedby={errors.title ? "rq-title-err" : undefined}
               />
-              {errors.title && <span className="pn-err" id="rq-title-err">{errors.title}</span>}
-            </div>
+            </Field>
 
-            <div className="pn-form-grid">
-              <div className={`pn-field${errors.category ? " err" : ""}`}>
-                <label htmlFor="rq-category">دسته</label>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label="دسته" htmlFor="rq-category" error={errors.category} errorId="rq-category-err">
                 <select
                   id="rq-category"
-                  className="pn-input"
+                  className={INPUT}
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                 >
@@ -103,14 +92,12 @@ export default function DriverRequests() {
                     <option key={c.id} value={c.id}>{c.id}</option>
                   ))}
                 </select>
-                {errors.category && <span className="pn-err" id="rq-category-err">{errors.category}</span>}
-              </div>
+              </Field>
 
-              <div className={`pn-field${errors.urgency ? " err" : ""}`}>
-                <label htmlFor="rq-urgency">فوریت</label>
+              <Field label="فوریت" htmlFor="rq-urgency" error={errors.urgency} errorId="rq-urgency-err">
                 <select
                   id="rq-urgency"
-                  className="pn-input"
+                  className={INPUT}
                   value={urgency}
                   onChange={(e) => setUrgency(e.target.value)}
                 >
@@ -118,69 +105,73 @@ export default function DriverRequests() {
                     <option key={key} value={key}>{REQUEST_URGENCY[key].label}</option>
                   ))}
                 </select>
-                {errors.urgency && <span className="pn-err" id="rq-urgency-err">{errors.urgency}</span>}
-              </div>
+              </Field>
             </div>
 
-            <div className="pn-field">
-              <label htmlFor="rq-note">توضیح (اختیاری)</label>
+            <Field label="توضیح (اختیاری)" htmlFor="rq-note">
               <textarea
                 id="rq-note"
-                className="pn-input pn-textarea"
+                className={`${INPUT} min-h-24 resize-y`}
                 rows={4}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="جزئیات مشکل یا درخواست را بنویسید…"
               />
-            </div>
+            </Field>
 
-            <div className="drv-req-form-foot">
-              <small className="pn-hint">پس از ثبت، درخواست در فهرست «درخواست‌های من» و پنل مدیر ناوگان نمایش داده می‌شود.</small>
-              <button type="submit" className="btn small primary">
-                <Icon name="plus" size={16} /> ثبت درخواست
+            <div className="flex flex-col gap-3 border-t border-outline-variant pt-4">
+              <small className="font-body text-body-sm text-on-surface-variant">
+                پس از ثبت، درخواست در فهرست «درخواست‌های من» و پنل مدیر ناوگان نمایش داده می‌شود.
+              </small>
+              <button type="submit" className={`${BTN_PRIMARY} w-full`}>
+                <MIcon name="add" size={17} /> ثبت درخواست
               </button>
             </div>
           </form>
-        </section>
+        </Card>
 
-        <section className="pn-card" aria-labelledby="drv-req-list-title">
-          <div className="pn-card-head">
-            <div>
-              <h2 id="drv-req-list-title">درخواست‌های من</h2>
-              <p>{fa(myReqs.length)} درخواست ثبت‌شده</p>
-            </div>
-            <span className="pn-chip-static">{openCount > 0 ? `${fa(openCount)} در جریان` : "همه انجام شد"}</span>
-          </div>
+        <Card aria-labelledby="drv-req-list-title" className="xl:col-span-3">
+          <CardHead
+            id="drv-req-list-title"
+            title="درخواست‌های من"
+            desc={`${fa(myReqs.length)} درخواست ثبت‌شده`}
+            aside={<span className="rounded-full border border-outline-variant bg-surface-container-high px-3 py-1 font-label text-label-sm text-on-surface-variant tabular-nums">{openCount > 0 ? `${fa(openCount)} در جریان` : "همه انجام شد"}</span>}
+          />
 
           {myReqs.length === 0 ? (
-            <div className="pn-empty pn-empty-slim">
-              <span className="pn-empty-ic" aria-hidden="true"><Icon name="log" size={24} /></span>
-              <b>هنوز درخواستی ثبت نکرده‌اید</b>
-              <p>از فرم کنار همین صفحه، مشکل خودرو یا درخواست سرویس را ثبت کنید.</p>
+            <div className="p-5">
+              <EmptyState icon="inbox" title="هنوز درخواستی ثبت نکرده‌اید" desc="از فرم کنار همین صفحه، مشکل خودرو یا درخواست سرویس را ثبت کنید." />
             </div>
           ) : (
-            <div className="drv-req-list">
+            <div className="flex flex-col divide-y divide-outline-variant/70">
               {myReqs.map((r) => {
                 const st = REQUEST_STATUS[r.status] || REQUEST_STATUS.pending;
                 const ug = REQUEST_URGENCY[r.urgency] || REQUEST_URGENCY.normal;
+                const t = toneOf(st.tone);
                 return (
-                  <article className={`drv-req tone-${st.tone}`} key={r.id}>
-                    <span className="drv-req-ic" aria-hidden="true"><Icon name={categoryIcon(r.category)} size={17} /></span>
-                    <div className="drv-req-txt">
-                      <b>{r.title}</b>
-                      <small>{r.category} · {r.createdAt}</small>
-                      {r.note && <p>{r.note}</p>}
+                  <article className="flex flex-wrap items-start gap-3 px-5 py-4" key={r.id}>
+                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-md border ${t.border} ${t.bg} ${t.text}`} aria-hidden="true">
+                      <MIcon name={catIcon(categoryIcon(r.category))} size={18} />
+                    </span>
+                    <div className="min-w-0 flex-1 basis-48">
+                      <b className="block font-label text-label-lg text-on-surface">{r.title}</b>
+                      <small className="block font-body text-body-sm text-on-surface-variant tabular-nums">{r.category} · {r.createdAt}</small>
+                      {r.note && (
+                        <p className="mt-2 rounded-md border border-outline-variant bg-surface-container-low px-3 py-2 font-body text-body-sm text-on-surface-variant">
+                          {r.note}
+                        </p>
+                      )}
                     </div>
-                    <div className="drv-req-side">
-                      <span className={`pn-pill tone-${ug.tone}`}><i aria-hidden="true" />{ug.label}</span>
-                      <span className="pn-pill"><i aria-hidden="true" />{st.label}</span>
+                    <div className="flex shrink-0 flex-col items-end gap-1.5">
+                      <Pill tone={st.tone} dot>{st.label}</Pill>
+                      <Pill tone={ug.tone} dot>{ug.label}</Pill>
                     </div>
                   </article>
                 );
               })}
             </div>
           )}
-        </section>
+        </Card>
       </div>
     </>
   );

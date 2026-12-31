@@ -1,12 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Icon from "../Icon";
+import MIcon from "../MIcon";
 import Modal from "./Modal";
 import { usePanel } from "./PanelStore";
 import {
   DRIVER_ME, MISSION_STATUS, fa, normalizeTime, toFaTime,
 } from "./data";
+import {
+  BTN_PRIMARY_SM, BTN_SECONDARY_SM, EmptyState, Field, FilterChip, FORM_GRID, INPUT, INPUT_ERR,
+  MODAL_FOOT, Notice, PageHeader, Pill, toneOf,
+} from "./ui";
 
 const STATUS_ORDER = ["pending", "approved", "inprogress", "done", "canceled"];
 
@@ -42,112 +46,100 @@ export default function DriverMissions() {
 
   return (
     <>
-      <div className="pn-head">
-        <div>
-          <span className="pn-kicker"><i aria-hidden="true" /> پنل راننده</span>
-          <h1>مأموریت‌های من</h1>
-          <p>مأموریت‌های واگذارشده را ببینید، وضعیت را به‌روز کنید و در صورت نیاز درخواست مأموریت جدید ثبت کنید.</p>
-        </div>
-        <div className="pn-actions">
-          <button type="button" className="btn small primary" onClick={() => setOpen(true)}>
-            <Icon name="plus" size={17} /> درخواست مأموریت جدید
+      <PageHeader
+        kicker="پنل راننده"
+        title="مأموریت‌های من"
+        desc="مأموریت‌های واگذارشده را ببینید، وضعیت را به‌روز کنید و در صورت نیاز درخواست مأموریت جدید ثبت کنید."
+        actions={
+          <button type="button" className={BTN_PRIMARY_SM} onClick={() => setOpen(true)}>
+            <MIcon name="add" size={17} /> درخواست مأموریت جدید
           </button>
-        </div>
-      </div>
+        }
+      />
 
-      <div className="pn-toolbar">
-        <div className="pn-chips" role="group" aria-label="فیلتر وضعیت مأموریت‌های من">
-          <button
-            type="button"
-            className={`pn-chip${filter === "all" ? " on" : ""}`}
-            aria-pressed={filter === "all"}
-            onClick={() => setFilter("all")}
-          >
-            همه <b>{fa(counts.all)}</b>
-          </button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="فیلتر وضعیت مأموریت‌های من">
+          <FilterChip active={filter === "all"} count={fa(counts.all)} onClick={() => setFilter("all")}>همه</FilterChip>
           {STATUS_ORDER.map((key) => {
             const meta = MISSION_STATUS[key];
-            const tone = meta.tone === "muted" ? "" : ` tone-${meta.tone}`;
             return (
-              <button
+              <FilterChip
                 key={key}
-                type="button"
-                className={`pn-chip${tone}${filter === key ? " on" : ""}`}
-                aria-pressed={filter === key}
+                active={filter === key}
+                tone={meta.tone === "muted" ? undefined : meta.tone}
+                count={fa(counts[key])}
                 onClick={() => setFilter(key)}
               >
-                <i aria-hidden="true" />
-                {meta.label} <b>{fa(counts[key])}</b>
-              </button>
+                {meta.label}
+              </FilterChip>
             );
           })}
         </div>
-        <span className="pn-toolbar-note">
-          <Icon name="info" size={15} /> برای شروع یا پایان مأموریت از دکمه‌های همان کارت استفاده کنید
+        <span className="inline-flex items-center gap-1.5 rounded-md border border-outline-variant bg-surface-container px-3 py-2 font-body text-body-sm text-on-surface-variant">
+          <MIcon name="info" size={15} className="text-primary" /> برای شروع یا پایان مأموریت از دکمه‌های همان کارت استفاده کنید
         </span>
       </div>
 
-      {notice && (
-        <div className="pn-notice" role="status">
-          <Icon name="check" size={16} />
-          <span>{notice}</span>
-          <button type="button" onClick={() => setNotice("")} aria-label="بستن پیام">
-            <Icon name="close" size={14} />
-          </button>
-        </div>
-      )}
+      <Notice text={notice} onClose={() => setNotice("")} />
 
       {visible.length === 0 ? (
-        <div className="pn-card">
-          <div className="pn-empty">
-            <span className="pn-empty-ic" aria-hidden="true"><Icon name="route" size={24} /></span>
-            <b>مأموریتی در این وضعیت نیست</b>
-            <p>فیلتر دیگری را انتخاب کنید یا درخواست مأموریت جدید ثبت کنید.</p>
-            <button type="button" className="btn small line" onClick={() => setFilter("all")}>نمایش همه‌ی مأموریت‌ها</button>
-          </div>
-        </div>
+        <EmptyState
+          icon="route"
+          title="مأموریتی در این وضعیت نیست"
+          desc="فیلتر دیگری را انتخاب کنید یا درخواست مأموریت جدید ثبت کنید."
+          action={<button type="button" className={BTN_SECONDARY_SM} onClick={() => setFilter("all")}>نمایش همه‌ی مأموریت‌ها</button>}
+        />
       ) : (
-        <div className="drv-mlist">
+        <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2">
           {visible.map((m) => {
             const meta = MISSION_STATUS[m.status] || MISSION_STATUS.pending;
+            const t = toneOf(meta.tone);
             return (
-              <article className={`drv-mcard tone-${meta.tone}`} key={m.id}>
-                <div className="drv-mcard-head">
-                  <span className="drv-mission-ic" aria-hidden="true"><Icon name="route" size={20} /></span>
-                  <div className="drv-mcard-title">
-                    <b>{m.title}</b>
-                    <small>مأموریت #{fa(m.id)} · {m.date} · {m.time}</small>
+              <article key={m.id} className="flex flex-col gap-4 rounded-lg border border-outline-variant bg-surface-container p-5 transition-colors duration-state-change hover:border-outline">
+                <div className="flex flex-wrap items-start gap-3">
+                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-md border ${t.border} ${t.bg} ${t.text}`} aria-hidden="true">
+                    <MIcon name="route" size={20} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <b className="block font-headline text-headline-sm text-on-surface">{m.title}</b>
+                    <small className="block font-body text-body-sm text-on-surface-variant tabular-nums">مأموریت #{fa(m.id)} · {m.date} · {m.time}</small>
                   </div>
-                  <span className="pn-pill"><i aria-hidden="true" />{meta.label}</span>
+                  <Pill tone={meta.tone} dot>{meta.label}</Pill>
                 </div>
 
-                <div className="drv-route drv-route-sm">
-                  <span className="drv-stop">
-                    <i aria-hidden="true" />
-                    <small>مبدأ</small>
-                    <b>{m.origin}</b>
-                  </span>
-                  <Icon name="arrow" size={16} />
-                  <span className="drv-stop">
-                    <i aria-hidden="true" />
-                    <small>مقصد</small>
-                    <b>{m.dest}</b>
-                  </span>
+                <div className="flex items-center gap-3 rounded-md border border-outline-variant bg-surface-container-low px-4 py-3">
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <small className="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface-variant">
+                      <span className="h-2 w-2 rounded-full border-2 border-success bg-success-container" aria-hidden="true" />
+                      مبدأ
+                    </small>
+                    <b className="truncate font-label text-label-md text-on-surface">{m.origin}</b>
+                  </div>
+                  <MIcon name="arrow_back" size={16} className="text-outline" />
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <small className="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface-variant">
+                      <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
+                      مقصد
+                    </small>
+                    <b className="truncate font-label text-label-md text-primary">{m.dest}</b>
+                  </div>
                 </div>
 
-                <div className="drv-mcard-foot">
-                  <span className="drv-mcard-meta">
-                    <Icon name="car" size={15} />
-                    {m.vehicle && m.vehicle !== "تعیین‌نشده" ? `${m.vehicle} · ${m.driver}` : "بدون خودرو"}
-                    <span className="drv-dot" aria-hidden="true">·</span>
-                    {m.requester}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="inline-flex min-w-0 items-center gap-1.5 font-body text-body-sm text-on-surface-variant">
+                    <MIcon name="directions_car" size={15} />
+                    <span className="truncate">
+                      {m.vehicle && m.vehicle !== "تعیین‌نشده" ? `${m.vehicle} · ${m.driver}` : "بدون خودرو"}
+                      <span className="mx-1.5" aria-hidden="true">·</span>
+                      {m.requester}
+                    </span>
                   </span>
-                  <div className="pn-rowacts">
+                  <div className="flex flex-wrap items-center gap-2">
                     {m.status === "pending" && (
                       <button
                         type="button"
-                        className="pn-act danger"
                         onClick={() => act(m.id, cancelMission, `درخواست مأموریت ${fa(m.id)} لغو شد.`)}
+                        className="inline-flex items-center gap-1 rounded-md border border-error/35 bg-error-container px-3 py-1.5 font-label text-label-md text-on-error-container transition-colors duration-state-change hover:border-error/60"
                       >
                         لغو درخواست
                       </button>
@@ -155,23 +147,23 @@ export default function DriverMissions() {
                     {m.status === "approved" && (
                       <button
                         type="button"
-                        className="pn-act go"
                         onClick={() => act(m.id, startMission, `مأموریت ${fa(m.id)} آغاز شد.`)}
+                        className="inline-flex items-center gap-1 rounded-md border border-success/35 bg-success-container px-3 py-1.5 font-label text-label-md text-on-success-container transition-colors duration-state-change hover:border-success/60"
                       >
-                        <Icon name="route" size={14} /> شروع مأموریت
+                        <MIcon name="route" size={15} /> شروع مأموریت
                       </button>
                     )}
                     {m.status === "inprogress" && (
                       <button
                         type="button"
-                        className="pn-act go"
                         onClick={() => act(m.id, finishMission, `مأموریت ${fa(m.id)} پایان یافت.`)}
+                        className="inline-flex items-center gap-1 rounded-md border border-success/35 bg-success-container px-3 py-1.5 font-label text-label-md text-on-success-container transition-colors duration-state-change hover:border-success/60"
                       >
-                        <Icon name="check" size={14} /> پایان مأموریت
+                        <MIcon name="check" size={15} /> پایان مأموریت
                       </button>
                     )}
                     {(m.status === "done" || m.status === "canceled") && (
-                      <span className="drv-mcard-note">
+                      <span className="font-body text-body-sm text-on-surface-variant">
                         {m.status === "done" ? "این مأموریت به پایان رسیده است." : "این درخواست لغو شده است."}
                       </span>
                     )}
@@ -228,13 +220,12 @@ function NewDriverMissionForm({ onDone, onCancel }) {
   };
 
   return (
-    <form className="pn-form" onSubmit={submit} noValidate>
-      <div className="pn-form-grid">
-        <div className={`pn-field full${errors.title ? " err" : ""}`}>
-          <label htmlFor="dm-title">عنوان مأموریت</label>
+    <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
+      <div className={FORM_GRID}>
+        <Field label="عنوان مأموریت" htmlFor="dm-title" full error={errors.title} errorId="dm-title-err">
           <input
             id="dm-title"
-            className="pn-input"
+            className={errors.title ? INPUT_ERR : INPUT}
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -243,14 +234,12 @@ function NewDriverMissionForm({ onDone, onCancel }) {
             aria-invalid={errors.title ? "true" : undefined}
             aria-describedby={errors.title ? "dm-title-err" : undefined}
           />
-          {errors.title && <span className="pn-err" id="dm-title-err">{errors.title}</span>}
-        </div>
+        </Field>
 
-        <div className={`pn-field${errors.time ? " err" : ""}`}>
-          <label htmlFor="dm-time">ساعت حرکت</label>
+        <Field label="ساعت حرکت" htmlFor="dm-time" error={errors.time} errorId="dm-time-err">
           <input
             id="dm-time"
-            className="pn-input"
+            className={`${errors.time ? INPUT_ERR : INPUT} text-left font-mono text-mono-sm tabular-nums`}
             type="text"
             inputMode="numeric"
             dir="ltr"
@@ -260,28 +249,24 @@ function NewDriverMissionForm({ onDone, onCancel }) {
             aria-invalid={errors.time ? "true" : undefined}
             aria-describedby={errors.time ? "dm-time-err" : undefined}
           />
-          {errors.time && <span className="pn-err" id="dm-time-err">{errors.time}</span>}
-        </div>
+        </Field>
 
-        <div className={`pn-field${errors.origin ? " err" : ""}`}>
-          <label htmlFor="dm-origin">مبدأ</label>
+        <Field label="مبدأ" htmlFor="dm-origin" error={errors.origin} errorId="dm-origin-err">
           <input
             id="dm-origin"
-            className="pn-input"
+            className={errors.origin ? INPUT_ERR : INPUT}
             type="text"
             value={origin}
             onChange={(e) => setOrigin(e.target.value)}
             aria-invalid={errors.origin ? "true" : undefined}
             aria-describedby={errors.origin ? "dm-origin-err" : undefined}
           />
-          {errors.origin && <span className="pn-err" id="dm-origin-err">{errors.origin}</span>}
-        </div>
+        </Field>
 
-        <div className={`pn-field full${errors.dest ? " err" : ""}`}>
-          <label htmlFor="dm-dest">مقصد</label>
+        <Field label="مقصد" htmlFor="dm-dest" full error={errors.dest} errorId="dm-dest-err">
           <input
             id="dm-dest"
-            className="pn-input"
+            className={errors.dest ? INPUT_ERR : INPUT}
             type="text"
             value={dest}
             onChange={(e) => setDest(e.target.value)}
@@ -289,17 +274,16 @@ function NewDriverMissionForm({ onDone, onCancel }) {
             aria-invalid={errors.dest ? "true" : undefined}
             aria-describedby={errors.dest ? "dm-dest-err" : undefined}
           />
-          {errors.dest && <span className="pn-err" id="dm-dest-err">{errors.dest}</span>}
-        </div>
+        </Field>
       </div>
 
-      <p className="pn-hint drv-form-hint">
-        <Icon name="car" size={15} /> خودروی ثبت‌شده برای شما: <b>{DRIVER_ME.vehicle}</b>
+      <p className="flex items-center gap-2 rounded-md border border-outline-variant bg-surface-container-low px-3.5 py-2.5 font-body text-body-sm text-on-surface-variant">
+        <MIcon name="directions_car" size={15} className="text-primary" /> خودروی ثبت‌شده برای شما: <b className="text-on-surface">{DRIVER_ME.vehicle}</b>
       </p>
 
-      <div className="pn-modal-foot">
-        <button type="button" className="btn small line" onClick={onCancel}>انصراف</button>
-        <button type="submit" className="btn small primary"><Icon name="plus" size={16} /> ثبت درخواست</button>
+      <div className={MODAL_FOOT}>
+        <button type="button" className={BTN_SECONDARY_SM} onClick={onCancel}>انصراف</button>
+        <button type="submit" className={BTN_PRIMARY_SM}><MIcon name="add" size={16} /> ثبت درخواست</button>
       </div>
     </form>
   );

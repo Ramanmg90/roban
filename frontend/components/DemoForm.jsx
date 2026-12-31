@@ -1,8 +1,12 @@
 "use client";
+
 import { useState } from "react";
-import Icon from "./Icon";
+import MIcon from "./MIcon";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
+
+const inputCls =
+  "w-full rounded-md border border-outline-variant bg-surface-container-low px-4 py-2.5 font-body text-body-md text-on-surface transition-colors duration-state-change placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary";
 
 export default function DemoForm() {
   const [status, setStatus] = useState(null);
@@ -31,33 +35,54 @@ export default function DemoForm() {
   }
 
   return (
-    <form className="form" onSubmit={send}>
-      <div className="form-head">
-        <span><Icon name="shield" size={15} /> اطلاعات تماس شما</span>
-        <small><i /> محرمانه، فقط برای هماهنگی دمو</small>
-      </div>
-      <label>
-        <span>نام و نام خانوادگی</span>
-        <input name="name" required autoComplete="name" placeholder="مثلاً سارا محمدی" />
+    <form className="grid grid-cols-1 gap-4 sm:grid-cols-2" onSubmit={send}>
+      <label className="flex flex-col gap-1.5">
+        <span className="font-label text-label-md text-on-surface">نام و نام خانوادگی</span>
+        <input name="name" required autoComplete="name" placeholder="مثلاً سارا محمدی" className={inputCls} />
       </label>
-      <label>
-        <span>نام سازمان</span>
-        <input name="organization" required autoComplete="organization" placeholder="نام شرکت یا دستگاه" />
+      <label className="flex flex-col gap-1.5">
+        <span className="font-label text-label-md text-on-surface">نام سازمان</span>
+        <input name="organization" required autoComplete="organization" placeholder="نام شرکت یا دستگاه" className={inputCls} />
       </label>
-      <label>
-        <span>شماره‌ی تماس</span>
-        <input name="phone" required type="tel" dir="ltr" pattern="[0-9۰-۹+ \-]{8,15}" autoComplete="tel" placeholder="۰۹۱۲ ۰۰۰ ۰۰۰۰" />
+      <label className="flex flex-col gap-1.5">
+        <span className="font-label text-label-md text-on-surface">شماره‌ی تماس</span>
+        <input
+          name="phone"
+          required
+          type="tel"
+          dir="ltr"
+          pattern="[0-9۰-۹+ \-]{8,15}"
+          autoComplete="tel"
+          placeholder="۰۹۱۲ ۰۰۰ ۰۰۰۰"
+          className={`${inputCls} text-left tabular-nums`}
+        />
       </label>
-      <label>
-        <span>تعداد خودرو</span>
-        <select name="fleet_size" defaultValue="۲۰ تا ۱۰۰">
-          <option>کمتر از ۲۰</option><option>۲۰ تا ۱۰۰</option><option>۱۰۰ تا ۵۰۰</option><option>بیش از ۵۰۰</option>
+      <label className="flex flex-col gap-1.5">
+        <span className="font-label text-label-md text-on-surface">تعداد خودرو</span>
+        <select name="fleet_size" defaultValue="۲۰ تا ۱۰۰" className={`${inputCls} appearance-none`}>
+          <option>کمتر از ۲۰</option>
+          <option>۲۰ تا ۱۰۰</option>
+          <option>۱۰۰ تا ۵۰۰</option>
+          <option>بیش از ۵۰۰</option>
         </select>
       </label>
-      <button className="btn primary form-btn" disabled={busy}>
-        {busy ? "در حال ارسال…" : "درخواست دمو"} {!busy && <Icon name="arrow" size={18} />}
-      </button>
-      <p role="status" aria-live="polite" className={status ? (status.ok ? "ok" : "bad") : ""}>
+      <div className="pt-2 sm:col-span-2">
+        <button
+          type="submit"
+          disabled={busy}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-primary px-6 py-3 font-label text-label-lg text-on-primary transition-colors duration-state-change hover:bg-on-primary-container disabled:opacity-60"
+        >
+          {busy ? "در حال ارسال…" : "درخواست دمو"}
+          {!busy && <MIcon name="arrow_back" size={18} />}
+        </button>
+      </div>
+      <p
+        role="status"
+        aria-live="polite"
+        className={`font-body text-body-sm sm:col-span-2 ${
+          status ? (status.ok ? "text-success" : "text-error") : "text-on-surface-variant"
+        }`}
+      >
         {status?.text || "اطلاعات شما فقط برای هماهنگی جلسه‌ی دمو استفاده می‌شود."}
       </p>
     </form>

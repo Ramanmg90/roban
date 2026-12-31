@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Icon from "../Icon";
+import MIcon from "../MIcon";
 import { usePanel } from "./PanelStore";
 import { AUDIT_KINDS, fa } from "./data";
 import { downloadCSV } from "./csv";
+import { BTN_SECONDARY_SM, Card, EmptyState, FilterChip, PageHeader, Pill, SearchInput, TD, TH } from "./ui";
 
 const KIND_IDS = ["org", "account", "session"];
 
@@ -44,100 +45,90 @@ export default function Audit() {
 
   return (
     <>
-      <div className="pn-head">
-        <div>
-          <span className="pn-kicker"><i aria-hidden="true" /> مدیریت سامانه</span>
-          <h1>گزارش فعالیت</h1>
-          <p>همه‌ی اقدام‌های مدیر کل روی سازمان‌ها، حساب‌های مدیرانشان و ورودها این‌جا ثبت می‌شود؛ برای پیگیری و حسابرسی از فیلترها استفاده کنید.</p>
-        </div>
-        <div className="pn-actions">
-          <button type="button" className="btn small line" onClick={exportCSV} disabled={visible.length === 0}>
-            <Icon name="download" size={16} /> خروجی CSV
+      <PageHeader
+        kicker="مدیریت سامانه"
+        accent="yellow"
+        title="گزارش فعالیت"
+        desc="همه‌ی اقدام‌های مدیر کل روی سازمان‌ها، حساب‌های مدیرانشان و ورودها این‌جا ثبت می‌شود؛ برای پیگیری و حسابرسی از فیلترها استفاده کنید."
+        actions={
+          <button type="button" className={BTN_SECONDARY_SM} onClick={exportCSV} disabled={visible.length === 0}>
+            <MIcon name="download" size={16} /> خروجی CSV
           </button>
-        </div>
-      </div>
+        }
+      />
 
-      <div className="pn-toolbar">
-        <div className="pn-chips" role="group" aria-label="فیلتر دسته‌بندی رویداد">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="فیلتر دسته‌بندی رویداد">
           {["all", ...KIND_IDS].map((id) => (
-            <button
+            <FilterChip
               key={id}
-              type="button"
-              className={`pn-chip${kindFilter === id ? " on" : ""}${id !== "all" ? ` tone-${AUDIT_KINDS[id].tone}` : ""}`}
-              aria-pressed={kindFilter === id}
+              active={kindFilter === id}
+              tone={id === "all" ? undefined : AUDIT_KINDS[id].tone}
+              count={fa(counts[id])}
               onClick={() => setKindFilter(id)}
             >
-              {id !== "all" && <i aria-hidden="true" />}
               {id === "all" ? "همه" : AUDIT_KINDS[id].label}
-              <b>{fa(counts[id])}</b>
-            </button>
+            </FilterChip>
           ))}
         </div>
-        <div className="pn-tools">
-          <span className="pn-toolbar-note">
-            <Icon name="info" size={15} /> {fa(visible.length)} رویداد نمایش داده می‌شود
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="hidden items-center gap-1.5 font-body text-body-sm text-on-surface-variant tabular-nums lg:inline-flex">
+            <MIcon name="info" size={15} /> {fa(visible.length)} رویداد نمایش داده می‌شود
           </span>
-          <div className="pn-search">
-            <Icon name="search" size={16} />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="جست‌وجوی اقدام، مورد یا دسته"
-              aria-label="جست‌وجوی گزارش فعالیت"
-            />
-          </div>
+          <SearchInput
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="جست‌وجوی اقدام، مورد یا دسته"
+            ariaLabel="جست‌وجوی گزارش فعالیت"
+          />
         </div>
       </div>
 
-      <div className="pn-table-wrap">
-        {visible.length === 0 ? (
-          <div className="pn-empty">
-            <span className="pn-empty-ic" aria-hidden="true"><Icon name="search" size={24} /></span>
-            <b>رویدادی با این مشخصات پیدا نشد</b>
-            <p>فیلتر دسته یا عبارت جست‌وجو را تغییر دهید.</p>
-            <button type="button" className="btn small line" onClick={resetFilters}>پاک کردن فیلترها</button>
-          </div>
-        ) : (
-          <div className="pn-table-scroll">
-            <table className="pn-table pn-table-audit">
-              <thead>
+      {visible.length === 0 ? (
+        <EmptyState
+          icon="search"
+          title="رویدادی با این مشخصات پیدا نشد"
+          desc="فیلتر دسته یا عبارت جست‌وجو را تغییر دهید."
+          action={<button type="button" className={BTN_SECONDARY_SM} onClick={resetFilters}>پاک کردن فیلترها</button>}
+        />
+      ) : (
+        <Card className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-right">
+              <thead className="border-b border-outline-variant bg-surface-container-low">
                 <tr>
-                  <th>زمان</th>
-                  <th>دسته</th>
-                  <th>اقدام</th>
-                  <th>مورد</th>
+                  <th className={TH}>زمان</th>
+                  <th className={TH}>دسته</th>
+                  <th className={TH}>اقدام</th>
+                  <th className={TH}>مورد</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-outline-variant/70">
                 {visible.map((a) => {
                   const kind = AUDIT_KINDS[a.kind] || { label: "—", tone: "muted" };
                   return (
-                    <tr key={a.id}>
-                      <td data-label="زمان" data-nowrap>
-                        <b className="pn-time">{a.time}</b>
-                      </td>
-                      <td data-label="دسته">
-                        <span className={`pn-pill tone-${kind.tone}`}>
-                          <i aria-hidden="true" />{kind.label}
+                    <tr key={a.id} className="transition-colors duration-state-change hover:bg-surface-container-high/40">
+                      <td className={`${TD} whitespace-nowrap`}>
+                        <span className="inline-flex items-center gap-1.5 font-mono text-mono-sm text-on-surface tabular-nums">
+                          <MIcon name="schedule" size={14} className="text-on-surface-variant" />
+                          {a.time}
                         </span>
                       </td>
-                      <td data-label="اقدام">
-                        <span className={`pn-pill tone-${a.tone || "muted"}`}>
-                          <i aria-hidden="true" />{a.action}
-                        </span>
+                      <td className={TD}>
+                        <Pill tone={kind.tone} dot>{kind.label}</Pill>
                       </td>
-                      <td data-label="مورد" data-primary>
-                        <span className="pn-audit-target">{a.target}</span>
+                      <td className={TD}>
+                        <Pill tone={a.tone || "muted"}>{a.action}</Pill>
                       </td>
+                      <td className={`${TD} text-on-surface-variant`}>{a.target}</td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
           </div>
-        )}
-      </div>
+        </Card>
+      )}
     </>
   );
 }

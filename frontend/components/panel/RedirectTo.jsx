@@ -12,13 +12,11 @@ export default function RedirectTo({ to = "/admin" }) {
   }, [router, to]);
 
   return (
-    <div className="pn">
-      <div className="pn-gate">
-        <div className="pn-gate-box">
-          <Logo href="/" />
-          <span className="spin" aria-hidden="true" />
-          <p>در حال انتقال…</p>
-        </div>
+    <div className="grid min-h-screen place-items-center bg-surface p-6">
+      <div className="flex flex-col items-center gap-4 rounded-xl border border-outline-variant bg-surface-container px-10 py-8 text-on-surface-variant">
+        <Logo href="/" />
+        <span className="h-6 w-6 animate-spin rounded-full border-2 border-outline-variant border-t-primary" aria-hidden="true" />
+        <p className="font-body text-body-sm">در حال انتقال…</p>
       </div>
     </div>
   );

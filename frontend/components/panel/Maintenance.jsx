@@ -1,10 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Icon from "../Icon";
+import MIcon from "../MIcon";
 import Modal from "./Modal";
 import { usePanel } from "./PanelStore";
 import { REQUEST_STATUS, REQUEST_URGENCY, VEHICLES, categoryIcon, fa } from "./data";
+import {
+  BTN_PRIMARY_SM, BTN_SECONDARY_SM, Card, CardHead, Field, FilterChip, FORM_GRID, INPUT, INPUT_ERR,
+  MODAL_FOOT, Notice, PageHeader, Pill, TD, TH, catIcon, toneOf,
+} from "./ui";
 
 const FILTERS = [
   { id: "all", label: "همه" },
@@ -74,203 +78,225 @@ export default function Maintenance() {
 
   return (
     <>
-      <div className="pn-head">
-        <div>
-          <span className="pn-kicker"><i aria-hidden="true" /> نگهداری پیشگیرانه</span>
-          <h1>سوخت و نگهداری</h1>
-          <p>سررسید سرویس، بیمه و سوخت خودروها را پیش از تبدیل‌شدن به توقف ناوگان مدیریت کنید.</p>
-        </div>
-        <div className="pn-actions">
-          <button type="button" className="btn small primary" onClick={() => setOpen(true)}>
-            <Icon name="plus" size={17} /> ثبت مورد جدید
+      <PageHeader
+        kicker="نگهداری پیشگیرانه"
+        accent="orange"
+        title="سوخت و نگهداری"
+        desc="سررسید سرویس، بیمه و سوخت خودروها را پیش از تبدیل‌شدن به توقف ناوگان مدیریت کنید."
+        actions={
+          <button type="button" className={BTN_PRIMARY_SM} onClick={() => setOpen(true)}>
+            <MIcon name="add" size={17} /> ثبت مورد جدید
           </button>
-        </div>
-      </div>
+        }
+      />
 
-      <div className="pn-toolbar">
-        <div className="pn-chips" role="group" aria-label="فیلتر وضعیت سررسیدها">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="فیلتر وضعیت سررسیدها">
           {FILTERS.map((f) => (
-            <button
+            <FilterChip
               key={f.id}
-              type="button"
-              className={`pn-chip${f.tone ? ` tone-${f.tone}` : ""}${filter === f.id ? " on" : ""}`}
-              aria-pressed={filter === f.id}
+              active={filter === f.id}
+              tone={f.id === "all" ? undefined : f.tone}
+              count={fa(counts[f.id])}
               onClick={() => setFilter(f.id)}
             >
-              {f.id !== "all" && <i aria-hidden="true" />}
               {f.label}
-              <b>{fa(counts[f.id])}</b>
-            </button>
+            </FilterChip>
           ))}
         </div>
-        <span className="pn-toolbar-note">
-          <Icon name="info" size={15} /> {fa(counts.urgent)} مورد فوری نیازمند اقدام است
+        <span className="inline-flex items-center gap-1.5 font-body text-body-sm text-on-surface-variant tabular-nums">
+          <MIcon name="info" size={15} className="text-primary" /> {fa(counts.urgent)} مورد فوری نیازمند اقدام است
         </span>
       </div>
 
-      {notice && (
-        <div className="pn-notice" role="status">
-          <Icon name="check" size={16} />
-          <span>{notice}</span>
-          <button type="button" onClick={() => setNotice("")} aria-label="بستن پیام">
-            <Icon name="close" size={14} />
-          </button>
-        </div>
-      )}
+      <Notice text={notice} onClose={() => setNotice("")} />
 
-      <div className="pn-mt-grid">
-        <section className="pn-card" aria-labelledby="pn-mt-title">
-          <div className="pn-card-head">
-            <div>
-              <h2 id="pn-mt-title">سررسیدهای سرویس و بیمه</h2>
-              <p>{fa(counts.all)} مورد ثبت‌شده · {fa(counts.done)} انجام‌شده</p>
-            </div>
-            <span className="pn-chip-static">{fa(counts.urgent + counts.soon)} نیازمند پیگیری</span>
-          </div>
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+        <Card aria-labelledby="pn-mt-title" className="xl:col-span-2">
+          <CardHead
+            id="pn-mt-title"
+            title="سررسیدهای سرویس و بیمه"
+            desc={`${fa(counts.all)} مورد ثبت‌شده · ${fa(counts.done)} انجام‌شده`}
+            aside={<span className="rounded-full border border-primary/30 bg-primary-container px-3 py-1 font-label text-label-sm text-on-primary-container tabular-nums">{fa(counts.urgent + counts.soon)} نیازمند پیگیری</span>}
+          />
 
           {visible.length === 0 ? (
-            <div className="pn-empty pn-empty-slim">
-              <span className="pn-empty-ic" aria-hidden="true"><Icon name="check" size={24} /></span>
-              <b>موردی در این دسته نیست</b>
-              <p>فیلتر دیگری را انتخاب کنید یا مورد جدیدی ثبت کنید.</p>
+            <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
+              <span className="grid h-12 w-12 place-items-center rounded-full border border-outline-variant bg-surface-container-low text-success" aria-hidden="true">
+                <MIcon name="check" size={24} />
+              </span>
+              <b className="font-headline text-headline-sm text-on-surface">موردی در این دسته نیست</b>
+              <p className="font-body text-body-sm text-on-surface-variant">فیلتر دیگری را انتخاب کنید یا مورد جدیدی ثبت کنید.</p>
             </div>
           ) : (
-            <div className="pn-mt-list">
-              {visible.map((m) => (
-                <div className={`pn-mt-row tone-${m.tone}${m.done ? " done" : ""}`} key={m.id}>
-                  <span className="pn-mt-ic" aria-hidden="true"><Icon name="wrench" size={17} /></span>
-                  <div className="pn-mt-txt">
-                    <b>{m.title}</b>
-                    <small>{m.vehicle}</small>
+            <div className="divide-y divide-outline-variant/70">
+              {visible.map((m) => {
+                const t = toneOf(m.tone);
+                return (
+                  <div key={m.id} className={`flex items-center gap-3 px-5 py-3 transition-colors duration-state-change hover:bg-surface-container-high/30 ${m.done ? "opacity-60" : ""}`}>
+                    <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-md border ${t.border} ${t.bg} ${t.text}`} aria-hidden="true">
+                      <MIcon name="build" size={17} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <b className={`block truncate font-label text-label-lg text-on-surface ${m.done ? "line-through" : ""}`}>{m.title}</b>
+                      <small className="block truncate font-body text-body-sm text-on-surface-variant">{m.vehicle}</small>
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-3">
+                      <span className="whitespace-nowrap font-mono text-mono-sm text-on-surface-variant tabular-nums">{m.due}</span>
+                      <Pill tone={m.done ? "muted" : m.tone} dot>{m.done ? "انجام‌شده" : m.urgencyLabel}</Pill>
+                    </div>
+                    <button
+                      type="button"
+                      aria-pressed={m.done}
+                      aria-label={m.done ? `بازگرداندن ${m.title} به حالت باز` : `علامت‌زدن ${m.title} به‌عنوان انجام‌شده`}
+                      title={m.done ? "بازگشت به حالت باز" : "انجام شد"}
+                      onClick={() => toggle(m)}
+                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-md border transition-colors duration-state-change ${
+                        m.done
+                          ? "border-success/40 bg-success-container text-success"
+                          : "border-outline-variant bg-surface-container-low text-on-surface-variant hover:border-success/50 hover:text-success"
+                      }`}
+                    >
+                      <MIcon name="check" size={16} />
+                    </button>
                   </div>
-                  <div className="pn-mt-meta">
-                    <span className="pn-mt-due">{m.due}</span>
-                    <span className="pn-pill"><i aria-hidden="true" />{m.done ? "انجام‌شده" : m.urgencyLabel}</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="pn-check"
-                    aria-pressed={m.done}
-                    aria-label={m.done ? `بازگرداندن ${m.title} به حالت باز` : `علامت‌زدن ${m.title} به‌عنوان انجام‌شده`}
-                    title={m.done ? "بازگشت به حالت باز" : "انجام شد"}
-                    onClick={() => toggle(m)}
-                  >
-                    <Icon name="check" size={16} />
-                  </button>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
-        </section>
+        </Card>
 
-        <div className="pn-stack">
-          <section className="pn-card" aria-labelledby="pn-fuel-title">
-            <div className="pn-card-head">
-              <div>
-                <h2 id="pn-fuel-title">سوخت ناوگان</h2>
-                <p>میانگین موجودی باک خودروها</p>
-              </div>
-              <span className="pn-chip-static">{fa(avgFuel)}٪</span>
-            </div>
-            <div className="pn-gauge" role="img" aria-label={`میانگین سوخت ناوگان ${fa(avgFuel)} درصد`}>
-              <span className="pn-gauge-bar" aria-hidden="true"><i style={{ "--w": `${avgFuel}%` }} /></span>
-              <div className="pn-gauge-meta">
-                <span>کمتر از ۳۰٪</span>
-                <b>{fa(lowFuelCount)} خودرو</b>
-              </div>
-            </div>
-            <div className="pn-fuel-list">
-              {lowFuel.map((v) => (
-                <div className="pn-fuel-row" key={v.id}>
-                  <span className="pn-fuel-name"><Icon name="car" size={15} />{v.name}</span>
-                  <span className={`pn-fuel tone-${fuelTone(v.fuel)}`}>
-                    <span className="pn-fuel-bar" aria-hidden="true"><i style={{ "--w": `${v.fuel}%` }} /></span>
-                    <b>{fa(v.fuel)}٪</b>
-                  </span>
+        <div className="flex flex-col gap-5">
+          <Card aria-labelledby="pn-fuel-title">
+            <CardHead
+              id="pn-fuel-title"
+              title="سوخت ناوگان"
+              desc="میانگین موجودی باک خودروها"
+              aside={<span className="rounded-full border border-outline-variant bg-surface-container-high px-3 py-1 font-mono text-mono-sm text-on-surface tabular-nums">{fa(avgFuel)}٪</span>}
+            />
+            <div className="flex flex-col gap-4 p-5">
+              <div className="flex flex-col gap-2" role="img" aria-label={`میانگین سوخت ناوگان ${fa(avgFuel)} درصد`}>
+                <span className="block h-2.5 overflow-hidden rounded-full bg-surface-container-high" aria-hidden="true">
+                  <i className={`block h-full rounded-full ${toneOf(avgFuel >= 50 ? "green" : avgFuel >= 30 ? "yellow" : "red").bar}`} style={{ width: `${avgFuel}%` }} />
+                </span>
+                <div className="flex items-center justify-between font-body text-body-sm text-on-surface-variant">
+                  <span>کمتر از ۳۰٪</span>
+                  <b className="font-label text-label-md text-error tabular-nums">{fa(lowFuelCount)} خودرو</b>
                 </div>
-              ))}
-            </div>
-          </section>
-
-          <section className="pn-card" aria-labelledby="pn-ins-title">
-            <div className="pn-card-head">
-              <div>
-                <h2 id="pn-ins-title">بیمه‌های نزدیک به انقضا</h2>
-                <p>کمتر از ۳۰ روز تا سررسید</p>
               </div>
-              <span className="pn-chip-static">{fa(insuranceSoon.length)} خودرو</span>
-            </div>
-            {insuranceSoon.length === 0 ? (
-              <p className="pn-empty-inline">بیمه‌ی هیچ خودرویی در ۳۰ روز آینده منقضی نمی‌شود.</p>
-            ) : (
-              <div className="pn-ins-list">
-                {insuranceSoon.map((v) => (
-                  <div className="pn-ins-row" key={v.id}>
-                    <span className={`pn-mini-ic tone-${v.insuranceDays <= 14 ? "red" : "yellow"}`} aria-hidden="true">
-                      <Icon name="shield" size={16} />
-                    </span>
-                    <div>
-                      <b>{v.name}</b>
-                      <small>{v.plate} · راننده {v.driver}</small>
+              <div className="flex flex-col divide-y divide-outline-variant/70 rounded-md border border-outline-variant bg-surface-container-low px-3.5">
+                {lowFuel.map((v) => {
+                  const t = toneOf(fuelTone(v.fuel));
+                  return (
+                    <div className="flex items-center justify-between gap-3 py-2.5" key={v.id}>
+                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-body text-body-sm text-on-surface">
+                        <MIcon name="directions_car" size={15} className="text-on-surface-variant" />
+                        {v.name}
+                      </span>
+                      <span className="flex items-center gap-2">
+                        <span className="block h-1.5 w-16 overflow-hidden rounded-full bg-surface-container-high" aria-hidden="true">
+                          <i className={`block h-full rounded-full ${t.bar}`} style={{ width: `${v.fuel}%` }} />
+                        </span>
+                        <b className={`w-9 text-left font-mono text-mono-sm tabular-nums ${t.text}`}>{fa(v.fuel)}٪</b>
+                      </span>
                     </div>
-                    <span className={`pn-pill tone-${v.insuranceDays <= 14 ? "red" : "yellow"}`}>
-                      <i aria-hidden="true" />{fa(v.insuranceDays)} روز
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
+              </div>
+            </div>
+          </Card>
+
+          <Card aria-labelledby="pn-ins-title">
+            <CardHead
+              id="pn-ins-title"
+              title="بیمه‌های نزدیک به انقضا"
+              desc="کمتر از ۳۰ روز تا سررسید"
+              aside={<span className="rounded-full border border-outline-variant bg-surface-container-high px-3 py-1 font-label text-label-sm text-on-surface-variant tabular-nums">{fa(insuranceSoon.length)} خودرو</span>}
+            />
+            {insuranceSoon.length === 0 ? (
+              <p className="px-5 py-6 text-center font-body text-body-sm text-on-surface-variant">بیمه‌ی هیچ خودرویی در ۳۰ روز آینده منقضی نمی‌شود.</p>
+            ) : (
+              <div className="divide-y divide-outline-variant/70">
+                {insuranceSoon.map((v) => {
+                  const soon = v.insuranceDays <= 14;
+                  const tone = soon ? "red" : "yellow";
+                  const t = toneOf(tone);
+                  return (
+                    <div className="flex items-center gap-3 px-5 py-3" key={v.id}>
+                      <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-md border ${t.border} ${t.bg} ${t.text}`} aria-hidden="true">
+                        <MIcon name="shield" size={16} />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <b className="block truncate font-label text-label-md text-on-surface">{v.name}</b>
+                        <small className="block truncate font-body text-body-sm text-on-surface-variant">{v.plate} · راننده {v.driver}</small>
+                      </div>
+                      <Pill tone={tone} dot className="tabular-nums">{fa(v.insuranceDays)} روز</Pill>
+                    </div>
+                  );
+                })}
               </div>
             )}
-          </section>
+          </Card>
         </div>
       </div>
 
-      <section className="pn-card pn-req-card" aria-labelledby="pn-req-title">
-        <div className="pn-card-head">
-          <div>
-            <h2 id="pn-req-title">درخواست‌های رانندگان</h2>
-            <p>{fa(requests.length)} درخواست ثبت‌شده · {fa(openRequests)} مورد در جریان</p>
-          </div>
-          <span className="pn-chip-static">{openRequests > 0 ? `${fa(openRequests)} نیازمند بررسی` : "همه بررسی شد"}</span>
-        </div>
+      <Card aria-labelledby="pn-req-title">
+        <CardHead
+          id="pn-req-title"
+          title="درخواست‌های رانندگان"
+          desc={`${fa(requests.length)} درخواست ثبت‌شده · ${fa(openRequests)} مورد در جریان`}
+          aside={<span className="rounded-full border border-outline-variant bg-surface-container-high px-3 py-1 font-label text-label-sm text-on-surface-variant tabular-nums">{openRequests > 0 ? `${fa(openRequests)} نیازمند بررسی` : "همه بررسی شد"}</span>}
+        />
 
         {requests.length === 0 ? (
-          <p className="pn-empty-inline">هنوز درخواستی از رانندگان ثبت نشده است.</p>
+          <p className="px-5 py-6 text-center font-body text-body-sm text-on-surface-variant">هنوز درخواستی از رانندگان ثبت نشده است.</p>
         ) : (
-          <div className="pn-mt-list">
+          <div className="divide-y divide-outline-variant/70">
             {requests.map((r) => {
               const st = REQUEST_STATUS[r.status] || REQUEST_STATUS.pending;
               const ug = REQUEST_URGENCY[r.urgency] || REQUEST_URGENCY.normal;
+              const t = toneOf(st.tone);
               return (
-                <div className={`pn-mt-row pn-req-row tone-${st.tone}${r.status === "done" ? " done" : ""}`} key={r.id}>
-                  <span className="pn-mt-ic" aria-hidden="true"><Icon name={categoryIcon(r.category)} size={17} /></span>
-                  <div className="pn-mt-txt">
-                    <b>{r.title}</b>
-                    <small>{r.driver} · {r.vehicle} · {r.category} · {r.createdAt}</small>
-                    {r.note && <p className="pn-req-note">{r.note}</p>}
+                <div className={`flex flex-wrap items-start gap-3 px-5 py-4 transition-colors duration-state-change hover:bg-surface-container-high/30 ${r.status === "done" ? "opacity-70" : ""}`} key={r.id}>
+                  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-md border ${t.border} ${t.bg} ${t.text}`} aria-hidden="true">
+                    <MIcon name={catIcon(categoryIcon(r.category))} size={17} />
+                  </span>
+                  <div className="min-w-0 flex-1 basis-64">
+                    <b className="block font-label text-label-lg text-on-surface">{r.title}</b>
+                    <small className="mt-0.5 block font-body text-body-sm text-on-surface-variant tabular-nums">{r.driver} · {r.vehicle} · {r.category} · {r.createdAt}</small>
+                    {r.note && <p className="mt-1.5 rounded-md border border-outline-variant bg-surface-container-low px-3 py-2 font-body text-body-sm text-on-surface-variant">{r.note}</p>}
                   </div>
-                  <div className="pn-mt-meta">
-                    <span className={`pn-pill tone-${ug.tone}`}><i aria-hidden="true" />{ug.label}</span>
-                    <span className="pn-pill"><i aria-hidden="true" />{st.label}</span>
+                  <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                    <Pill tone={ug.tone} dot>{ug.label}</Pill>
+                    <Pill tone={st.tone} dot>{st.label}</Pill>
                   </div>
-                  <div className="pn-rowacts pn-req-acts">
+                  <div className="flex shrink-0 items-center gap-1.5">
                     {r.status === "pending" && (
-                      <button type="button" className="pn-act go" onClick={() => reviewRequest(r, "reviewing")}>
+                      <button
+                        type="button"
+                        onClick={() => reviewRequest(r, "reviewing")}
+                        className="inline-flex items-center gap-1 rounded-md border border-primary/35 bg-primary-container px-2.5 py-1.5 font-label text-label-md text-on-primary-container transition-colors duration-state-change hover:border-primary/60"
+                      >
                         شروع بررسی
                       </button>
                     )}
                     {r.status === "reviewing" && (
-                      <button type="button" className="pn-act go" onClick={() => reviewRequest(r, "done")}>
-                        <Icon name="check" size={14} /> انجام شد
+                      <button
+                        type="button"
+                        onClick={() => reviewRequest(r, "done")}
+                        className="inline-flex items-center gap-1 rounded-md border border-success/35 bg-success-container px-2.5 py-1.5 font-label text-label-md text-on-success-container transition-colors duration-state-change hover:border-success/60"
+                      >
+                        <MIcon name="check" size={14} /> انجام شد
                       </button>
                     )}
-                    {r.status === "done" && <span className="pn-nodash">—</span>}
+                    {r.status === "done" && <span className="text-on-surface-variant">—</span>}
                   </div>
                 </div>
               );
             })}
           </div>
         )}
-      </section>
+      </Card>
 
       <Modal
         open={open}
@@ -306,13 +332,12 @@ function NewMaintenanceForm({ onDone, onCancel }) {
   };
 
   return (
-    <form className="pn-form" onSubmit={submit} noValidate>
-      <div className="pn-form-grid">
-        <div className={`pn-field full${errors.title ? " err" : ""}`}>
-          <label htmlFor="mt-title">عنوان مورد</label>
+    <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
+      <div className={FORM_GRID}>
+        <Field label="عنوان مورد" htmlFor="mt-title" full error={errors.title} errorId="mt-title-err">
           <input
             id="mt-title"
-            className="pn-input"
+            className={errors.title ? INPUT_ERR : INPUT}
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -321,14 +346,12 @@ function NewMaintenanceForm({ onDone, onCancel }) {
             aria-invalid={errors.title ? "true" : undefined}
             aria-describedby={errors.title ? "mt-title-err" : undefined}
           />
-          {errors.title && <span className="pn-err" id="mt-title-err">{errors.title}</span>}
-        </div>
+        </Field>
 
-        <div className={`pn-field full${errors.vehicle ? " err" : ""}`}>
-          <label htmlFor="mt-vehicle">خودرو</label>
+        <Field label="خودرو" htmlFor="mt-vehicle" full error={errors.vehicle} errorId="mt-vehicle-err">
           <select
             id="mt-vehicle"
-            className="pn-input"
+            className={errors.vehicle ? INPUT_ERR : INPUT}
             value={vehicle}
             onChange={(e) => setVehicle(e.target.value)}
             aria-invalid={errors.vehicle ? "true" : undefined}
@@ -339,14 +362,12 @@ function NewMaintenanceForm({ onDone, onCancel }) {
               <option key={v.id} value={v.name}>{v.name} — {v.driver}</option>
             ))}
           </select>
-          {errors.vehicle && <span className="pn-err" id="mt-vehicle-err">{errors.vehicle}</span>}
-        </div>
+        </Field>
 
-        <div className={`pn-field${errors.due ? " err" : ""}`}>
-          <label htmlFor="mt-due">سررسید</label>
+        <Field label="سررسید" htmlFor="mt-due" error={errors.due} errorId="mt-due-err">
           <input
             id="mt-due"
-            className="pn-input"
+            className={errors.due ? INPUT_ERR : INPUT}
             type="text"
             value={due}
             onChange={(e) => setDue(e.target.value)}
@@ -354,22 +375,20 @@ function NewMaintenanceForm({ onDone, onCancel }) {
             aria-invalid={errors.due ? "true" : undefined}
             aria-describedby={errors.due ? "mt-due-err" : undefined}
           />
-          {errors.due && <span className="pn-err" id="mt-due-err">{errors.due}</span>}
-        </div>
+        </Field>
 
-        <div className="pn-field">
-          <label htmlFor="mt-urgency">اولویت</label>
-          <select id="mt-urgency" className="pn-input" value={urgency} onChange={(e) => setUrgency(e.target.value)}>
+        <Field label="اولویت" htmlFor="mt-urgency">
+          <select id="mt-urgency" className={INPUT} value={urgency} onChange={(e) => setUrgency(e.target.value)}>
             <option value="urgent">فوری</option>
             <option value="soon">نزدیک</option>
             <option value="normal">عادی</option>
           </select>
-        </div>
+        </Field>
       </div>
 
-      <div className="pn-modal-foot">
-        <button type="button" className="btn small line" onClick={onCancel}>انصراف</button>
-        <button type="submit" className="btn small primary"><Icon name="plus" size={16} /> ثبت سررسید</button>
+      <div className={MODAL_FOOT}>
+        <button type="button" className={BTN_SECONDARY_SM} onClick={onCancel}>انصراف</button>
+        <button type="submit" className={BTN_PRIMARY_SM}><MIcon name="add" size={16} /> ثبت سررسید</button>
       </div>
     </form>
   );

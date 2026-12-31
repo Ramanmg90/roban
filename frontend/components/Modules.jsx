@@ -1,59 +1,65 @@
 "use client";
 import { useState } from "react";
-import Icon from "./Icon";
+import MIcon from "./MIcon";
 
 const M = [
   {
-    id: "cars", icon: "car", tab: "خودروها", tone: "orange", title: "پرونده‌ی کامل هر خودرو",
-    text: "مشخصات، مدارک، تحویل‌گیرنده، تعمیرات و هزینه‌ها در یک پرونده‌ی همیشه به‌روز.",
+    id: "cars", icon: "directions_car", tab: "خودروها", tone: "primary", title: "پرونده‌ی کامل هر خودرو",
+    text: "مشخصات، مدارک، تحویل‌گیرنده، تعمیرات و هزینه‌ها در یک پرونده‌ی همیشه‌به‌روز.",
     cols: ["خودرو", "کیلومتر", "تحویل‌گیرنده", "وضعیت"],
-    stats: [["green", "۴۲", "آماده به کار"], ["yellow", "۵", "در مأموریت"], ["orange", "۱", "در تعمیرگاه"]],
+    stats: [["success", "۴۲", "آماده به کار"], ["primary", "۵", "در مأموریت"], ["warning", "۱", "در تعمیرگاه"]],
     rows: [
-      ["سواری ۱۰۴", "۶۸٬۲۴۰", "ر. احمدی", "green", "آماده"],
-      ["ون ۲۱۱", "۱۱۲٬۵۰۰", "م. کریمی", "yellow", "در مأموریت"],
-      ["وانت ۳۲۰", "۹۴٬۵۸۰", "ح. رضایی", "orange", "در تعمیرگاه"],
-      ["سواری ۱۳۲", "۴۱٬۰۷۰", "ن. صادقی", "green", "آماده"],
+      ["سواری ۱۰۴", "۶۸٬۲۴۰", "ر. احمدی", "success", "آماده"],
+      ["ون ۲۱۱", "۱۱۲٬۵۰۰", "م. کریمی", "warning", "در مأموریت"],
+      ["وانت ۳۲۰", "۹۴٬۵۸۰", "ح. رضایی", "error", "در تعمیرگاه"],
+      ["سواری ۱۳۲", "۴۱٬۰۷۰", "ن. صادقی", "success", "آماده"],
     ],
   },
   {
-    id: "drivers", icon: "user", tab: "رانندگان", tone: "green", title: "صلاحیت، شیفت و عملکرد",
+    id: "drivers", icon: "group", tab: "رانندگان", tone: "success", title: "صلاحیت، شیفت و عملکرد",
     text: "تخصیص مأموریت با توجه به گواهینامه، شیفت و سابقه‌ی رانندگی، پیش از رسیدن سررسید.",
     cols: ["راننده", "گواهینامه تا", "شیفت", "امتیاز"],
-    stats: [["green", "۴۲", "گواهینامه‌ی معتبر"], ["yellow", "۵", "نزدیک به تمدید"], ["red", "۱", "نیازمند بررسی"]],
+    stats: [["success", "۴۲", "گواهینامه‌ی معتبر"], ["primary", "۵", "نزدیک به تمدید"], ["error", "۱", "نیازمند بررسی"]],
     rows: [
-      ["ر. احمدی", "۱۴۰۸/۰۳", "صبح", "green", "۹۲"],
-      ["م. کریمی", "۱۴۰۷/۱۱", "صبح", "yellow", "۷۸"],
-      ["س. مرادی", "۱۴۰۵/۱۱", "عصر", "red", "۴۹"],
-      ["ع. موسوی", "۱۴۰۶/۰۹", "عصر", "green", "۸۸"],
+      ["ر. احمدی", "۱۴۰۸/۰۳", "صبح", "success", "۹۲"],
+      ["م. کریمی", "۱۴۰۷/۱۱", "صبح", "primary", "۷۸"],
+      ["س. مرادی", "۱۴۰۵/۱۱", "عصر", "error", "۴۹"],
+      ["ع. موسوی", "۱۴۰۶/۰۹", "عصر", "success", "۸۸"],
     ],
   },
   {
-    id: "trips", icon: "route", tab: "مأموریت‌ها", tone: "yellow", title: "درخواست خودرو بدون کاغذ",
+    id: "trips", icon: "route", tab: "مأموریت‌ها", tone: "primary", title: "درخواست خودرو بدون کاغذ",
     text: "ثبت، تأیید چندمرحله‌ای، تخصیص خودرو و ثبت پایان مأموریت در یک گردش کار شفاف.",
     cols: ["مأموریت", "زمان", "خودرو", "وضعیت"],
-    stats: [["yellow", "۳", "در حال انجام"], ["orange", "۱", "منتظر تأیید"], ["green", "۵", "تأییدشده امروز"]],
+    stats: [["primary", "۳", "در حال انجام"], ["warning", "۱", "منتظر تأیید"], ["success", "۵", "تأییدشده امروز"]],
     rows: [
-      ["جلسه در استانداری", "۰۹:۰۰", "سواری ۱۰۴", "yellow", "در حال انجام"],
-      ["تحویل اسناد", "۱۱:۳۰", "تعیین‌نشده", "orange", "منتظر تأیید"],
-      ["بازدید پروژه", "۰۷:۴۵", "مینی‌بوس ۴۰۲", "yellow", "در حال انجام"],
-      ["خرید تجهیزات", "۰۸:۱۵", "وانت ۳۲۰", "green", "پایان‌یافته"],
+      ["جلسه در استانداری", "۰۹:۰۰", "سواری ۱۰۴", "primary", "در حال انجام"],
+      ["تحویل اسناد", "۱۱:۳۰", "تعیین‌نشده", "warning", "منتظر تأیید"],
+      ["بازدید پروژه", "۰۷:۴۵", "مینی‌بوس ۴۰۲", "primary", "در حال انجام"],
+      ["خرید تجهیزات", "۰۸:۱۵", "وانت ۳۲۰", "success", "پایان‌یافته"],
     ],
   },
   {
-    id: "care", icon: "wrench", tab: "سوخت و نگهداری", tone: "red", title: "سررسیدها پیش از دیر شدن",
+    id: "care", icon: "build", tab: "سوخت و نگهداری", tone: "warning", title: "سررسیدها پیش از دیر شدن",
     text: "سرویس دوره‌ای، بیمه، معاینه‌ی فنی و سوخت زیر نظر است و هشدارها به‌موقع می‌رسند.",
     cols: ["مورد", "خودرو", "سررسید", "اولویت"],
-    stats: [["red", "۲", "سررسید فوری"], ["orange", "۳", "نزدیک سررسید"], ["green", "۱۴", "برنامه‌ریزی‌شده"]],
+    stats: [["error", "۲", "سررسید فوری"], ["warning", "۳", "نزدیک سررسید"], ["success", "۱۴", "برنامه‌ریزی‌شده"]],
     rows: [
-      ["بیمه‌ی شخص ثالث", "ون ۲۱۱", "۹ روز", "red", "فوری"],
-      ["تعویض روغن", "وانت ۳۲۰", "۴۲۰ کیلومتر", "orange", "نزدیک"],
-      ["معاینه‌ی فنی", "سواری ۱۱۷", "۲۴ روز", "yellow", "نزدیک"],
-      ["لاستیک", "سواری ۱۰۴", "۸٬۰۰۰ کیلومتر", "green", "عادی"],
+      ["بیمه‌ی شخص ثالث", "ون ۲۱۱", "۹ روز", "error", "فوری"],
+      ["تعویض روغن", "وانت ۳۲۰", "۴۲۰ کیلومتر", "warning", "نزدیک"],
+      ["معاینه‌ی فنی", "سواری ۱۱۷", "۲۴ روز", "primary", "نزدیک"],
+      ["لاستیک", "سواری ۱۰۴", "۸٬۰۰۰ کیلومتر", "success", "عادی"],
     ],
   },
 ];
 
-const pad = (n) => n.toLocaleString("fa-IR", { minimumIntegerDigits: 2 });
+const STAT_TEXT = { success: "text-success", primary: "text-primary", warning: "text-warning", error: "text-error" };
+const BADGE = {
+  success: "border-success/30 bg-success-container text-on-success-container",
+  primary: "border-primary/30 bg-primary-container text-on-primary-container",
+  warning: "border-warning/30 bg-warning-container text-on-warning-container",
+  error: "border-error/30 bg-error-container text-on-error-container",
+};
 
 export default function Modules() {
   const [active, setActive] = useState(0);
@@ -68,15 +74,21 @@ export default function Modules() {
   };
 
   return (
-    <div className="modules-window" data-in>
-      <div className="window-bar" aria-hidden="true">
-        <span className="win-dots"><i className="tone-red" /><i className="tone-yellow" /><i className="tone-green" /></span>
-        <span className="win-address"><Icon name="shield" size={13} /> پنل روبان <b>/</b> {m.tab}</span>
-        <span className="win-live"><i /> داده‌ی نمایشی</span>
+    <div className="overflow-hidden rounded-xl border border-outline-variant bg-surface-container">
+      <div className="flex items-center justify-between gap-3 border-b border-outline-variant bg-surface-container-low px-5 py-3">
+        <span className="font-label text-label-md text-on-surface-variant">پنل روبان · {m.tab}</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success-container px-2.5 py-0.5 font-label text-label-sm text-on-success-container">
+          داده‌های نمایشی
+        </span>
       </div>
 
-      <div className="modules">
-        <div className="tabs" role="tablist" aria-label="بخش‌های سامانه" onKeyDown={onKey}>
+      <div className="grid grid-cols-1 lg:grid-cols-12">
+        <div
+          className="flex flex-col gap-2 border-b border-outline-variant bg-surface-container-low p-4 lg:col-span-3 lg:border-b-0 lg:border-l"
+          role="tablist"
+          aria-label="بخش‌های سامانه"
+          onKeyDown={onKey}
+        >
           {M.map((x, i) => (
             <button
               key={x.id}
@@ -86,53 +98,56 @@ export default function Modules() {
               aria-selected={i === active}
               aria-controls="module-panel"
               tabIndex={i === active ? 0 : -1}
-              style={{ "--c": `var(--${x.tone})` }}
               onClick={() => setActive(i)}
+              className={`flex items-center gap-2.5 rounded-md border px-3 py-2.5 text-right font-label text-label-lg transition-colors duration-state-change ${
+                i === active
+                  ? "border-primary/30 bg-primary-container text-on-primary-container"
+                  : "border-transparent font-body text-body-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
+              }`}
             >
-              <span className="tab-ic"><Icon name={x.icon} size={21} /></span>
-              <span className="tab-copy"><b>{x.tab}</b><small>{x.title}</small></span>
-              <Icon name="arrow" size={16} />
+              <MIcon name={x.icon} size={18} />
+              <span>{x.tab}</span>
             </button>
           ))}
         </div>
 
-        <div className="panel" id="module-panel" role="tabpanel" aria-labelledby={`tab-${m.id}`} key={m.id} style={{ "--c": `var(--${m.tone})` }}>
-          <span className="panel-beam" aria-hidden="true" />
-          <div className="panel-head">
-            <div>
-              <span className="panel-kicker">ماژول {pad(active + 1)} از {pad(M.length)}</span>
-              <h3>{m.title}</h3>
-              <p>{m.text}</p>
-            </div>
-            <span className="panel-ic" aria-hidden="true"><Icon name={m.icon} size={26} /></span>
+        <div className="flex flex-col gap-6 p-6 lg:col-span-9" id="module-panel" role="tabpanel" aria-labelledby={`tab-${m.id}`} key={m.id}>
+          <div className="flex flex-col gap-1">
+            <h3 className="font-headline text-headline-md text-on-surface">{m.title}</h3>
+            <p className="font-body text-body-sm text-on-surface-variant">{m.text}</p>
           </div>
 
-          <div className="panel-stats">
-            {m.stats.map(([tone, value, label], i) => (
-              <div className="pstat" key={label} style={{ "--c": `var(--${tone})`, "--d": `${i * 90}ms` }}>
-                <span className="pstat-top"><i />{label}</span>
-                <b>{value}</b>
-                <span className="pstat-bar" aria-hidden="true"><i /></span>
+          <div className="grid grid-cols-1 gap-4 tabular-nums sm:grid-cols-3">
+            {m.stats.map(([tone, value, label]) => (
+              <div key={label} className="rounded-md border border-outline-variant bg-surface-container-low p-4">
+                <span className="block font-body text-body-sm text-on-surface-variant">{label}</span>
+                <span className={`font-headline text-headline-lg ${STAT_TEXT[tone]}`}>{value}</span>
               </div>
             ))}
           </div>
 
-          <div className="table-scroll">
-            <table>
-              <thead><tr>{m.cols.map((c) => <th key={c}>{c}</th>)}</tr></thead>
-              <tbody>
-                {m.rows.map(([a, b, c, color, state], i) => (
-                  <tr key={a} style={{ "--c": `var(--${color})`, "--d": `${i * 70}ms` }}>
-                    <td>{a}</td><td>{b}</td><td>{c}</td><td><span className="tag">{state}</span></td>
+          <div className="overflow-x-auto rounded-md border border-outline-variant">
+            <table className="w-full border-collapse text-right">
+              <thead className="border-b border-outline-variant bg-surface-container-low">
+                <tr>
+                  {m.cols.map((c) => (
+                    <th key={c} className="whitespace-nowrap px-4 py-3 font-label text-label-md text-on-surface-variant">{c}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-outline-variant tabular-nums">
+                {m.rows.map(([a, b, c, tone, state]) => (
+                  <tr key={a} className="transition-colors duration-state-change hover:bg-surface-container-high/50">
+                    <td className="whitespace-nowrap px-4 py-3 font-body text-body-md text-on-surface">{a}</td>
+                    <td className="whitespace-nowrap px-4 py-3 font-body text-body-md text-on-surface-variant">{b}</td>
+                    <td className="whitespace-nowrap px-4 py-3 font-body text-body-md text-on-surface-variant">{c}</td>
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-label text-label-sm ${BADGE[tone]}`}>{state}</span>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
-
-          <div className="panel-foot">
-            <span><i /> به‌روزرسانی زنده</span>
-            <small>{m.rows.length.toLocaleString("fa-IR")} رکورد نمایشی در این نمای نمونه</small>
           </div>
         </div>
       </div>
