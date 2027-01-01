@@ -38,6 +38,9 @@ const P = {
   building: "M4 21V5l8-3 8 3v16M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4",
   download: "M12 4v11M7 10l5 5 5-5M5 20h14",
   refresh: "M20 11a8 8 0 10-2.300 6.300M20 4v7h-7",
+  chat: "M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1H9l-5 4V6a1 1 0 011-1zM8 9.500h8M8 13h5",
+  headset: "M4 13v-1a8 8 0 0116 0v1M4 13a2 2 0 012-2h1v6H6a2 2 0 01-2-2zM20 13v2a2 2 0 01-2 2h-1v-6h1a2 2 0 012 2zM15 20h-3",
+  external: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5",
 };
 export default function Icon({ name, size = 22 }) {
   return (

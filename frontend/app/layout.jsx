@@ -2,8 +2,10 @@ import "@fontsource-variable/vazirmatn/wght.css";
 import "./globals.css";
 import "./boot.css";
 import "./public-pages.css";
+import "./support.css";
 import BootScreen from "../components/BootScreen";
 import PwaProvider from "../components/PwaProvider";
+import SupportChat from "../components/SupportChat";
 
 const BASE = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/+$/, "");
 
@@ -45,7 +47,7 @@ export default function RootLayout({ children }) {
     <html lang="fa" dir="rtl" className="boot-active">
       <body>
         <BootScreen />
-        <PwaProvider>{children}</PwaProvider>
+        <PwaProvider>{children}<SupportChat /></PwaProvider>
       </body>
     </html>
   );
