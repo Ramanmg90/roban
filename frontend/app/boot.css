@@ -1,0 +1,384 @@
+/* ==========================================================================
+   روبان — صفحه‌ی راه‌انداز (Boot / Launch Screen)
+   نمایش برند تا آماده‌شدن کامل برنامه؛ پس از آن نرم محو می‌شود.
+   ========================================================================== */
+html.boot-active,
+html.boot-active body{overflow:hidden}
+@media(scripting:none){
+  html.boot-active,
+  html.boot-active body{overflow:auto}
+}
+
+.boot-screen{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  isolation:isolate;
+  direction:rtl;
+  padding:24px;
+  background:#0b0b0d;
+  color:#f6f1e8;
+  font-family:"Vazirmatn Variable","Vazirmatn","Segoe UI",Tahoma,sans-serif;
+  opacity:1;
+  visibility:visible;
+  transition:opacity .5s ease,visibility 0s linear 0s;
+  animation:bootFailSafe .35s ease 5s forwards;
+}
+.boot-screen.is-hiding{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:opacity .5s ease,visibility 0s linear .5s;
+}
+.boot-screen.is-hiding .boot-core{transform:translateY(-12px) scale(.985);transition:transform .56s var(--ease)}
+.boot-screen.is-hiding .boot-foot{opacity:0;transition:opacity .3s ease}
+
+/* ---------- پس‌زمینه ---------- */
+.boot-bg{
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  overflow:hidden;
+  background:
+    radial-gradient(760px 560px at 82% 8%,rgba(230,184,76,.16),transparent 64%),
+    radial-gradient(680px 540px at 10% 92%,rgba(87,178,127,.12),transparent 66%),
+    radial-gradient(520px 420px at 56% 112%,rgba(232,135,58,.13),transparent 70%),
+    linear-gradient(180deg,#0d0d11 0%,#0a0a0d 55%,#09090c 100%);
+}
+.boot-grid{
+  position:absolute;
+  inset:0;
+  display:block;
+  background-image:
+    linear-gradient(rgba(246,241,232,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(246,241,232,.055) 1px,transparent 1px);
+  background-size:52px 52px;
+  -webkit-mask-image:radial-gradient(ellipse 68% 58% at 50% 46%,#000 4%,transparent 76%);
+  mask-image:radial-gradient(ellipse 68% 58% at 50% 46%,#000 4%,transparent 76%);
+  opacity:.75;
+  pointer-events:none;
+}
+.boot-glow{
+  position:absolute;
+  display:block;
+  border-radius:50%;
+  filter:blur(70px);
+  opacity:.5;
+  pointer-events:none;
+}
+.boot-glow-a{
+  top:-18%;
+  inset-inline-start:8%;
+  width:min(420px,70vw);
+  aspect-ratio:1;
+  background:radial-gradient(circle,rgba(230,184,76,.34),transparent 66%);
+  animation:bootGlowA 5s ease-in-out infinite alternate;
+}
+.boot-glow-b{
+  bottom:-24%;
+  inset-inline-end:14%;
+  width:min(440px,74vw);
+  aspect-ratio:1;
+  background:radial-gradient(circle,rgba(87,178,127,.22),transparent 68%);
+  animation:bootGlowB 6s ease-in-out infinite alternate;
+}
+
+/* ---------- هسته‌ی اصلی ---------- */
+.boot-core{
+  position:relative;
+  z-index:1;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  justify-items:center;
+  align-content:center;
+  gap:26px;
+  width:100%;
+  max-width:520px;
+  margin-bottom:16px;
+  text-align:center;
+  transition:transform .4s var(--ease);
+}
+
+/* نشان و حلقه‌ها */
+.boot-mark{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:124px;
+  height:124px;
+  animation:bootUp .72s var(--ease) both;
+}
+.boot-mark::before{
+  content:"";
+  position:absolute;
+  inset:4px;
+  border-radius:38px;
+  background:radial-gradient(circle at 50% 42%,rgba(230,184,76,.28),transparent 68%);
+  filter:blur(18px);
+  animation:bootHalo 2.6s ease-in-out infinite;
+  pointer-events:none;
+}
+.boot-orbit{
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0 52%,rgba(230,184,76,.15) 68%,rgba(246,217,140,.95) 80%,rgba(232,135,58,.9) 88%,transparent 95%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 1.6px),#000 calc(100% - 1.4px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 1.6px),#000 calc(100% - 1.4px));
+  animation:bootSpin 2.6s linear infinite;
+  pointer-events:none;
+}
+.boot-orbit-2{
+  inset:13px;
+  background:conic-gradient(from 180deg,transparent 0 66%,rgba(87,178,127,.72) 88%,transparent 97%);
+  opacity:.85;
+  animation:bootSpin 4.2s linear infinite reverse;
+}
+.boot-tile{
+  position:relative;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  width:88px;
+  height:88px;
+  border:1px solid rgba(230,184,76,.36);
+  border-radius:28px;
+  background:linear-gradient(152deg,#25252f 0%,#15151b 54%,#0e0e12 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.13),
+    inset 0 -20px 32px -22px rgba(0,0,0,.85),
+    0 28px 58px -28px rgba(0,0,0,.96),
+    0 0 56px -16px rgba(230,184,76,.52);
+  animation:bootTileIn .86s var(--ease) .06s both;
+}
+.boot-tile::before{
+  content:"";
+  position:absolute;
+  inset:-35%;
+  background:radial-gradient(circle at 72% 18%,rgba(230,184,76,.34),transparent 56%);
+  pointer-events:none;
+}
+.boot-tile::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 42%);
+  pointer-events:none;
+}
+.boot-tile svg{
+  position:relative;
+  z-index:1;
+  width:58px;
+  height:58px;
+  filter:drop-shadow(0 7px 16px rgba(0,0,0,.58));
+}
+.boot-wave{
+  stroke-dasharray:100;
+  stroke-dashoffset:0;
+  animation:bootWave 1.7s var(--ease) infinite;
+}
+.boot-dot{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:bootBeacon 1.8s ease-in-out infinite;
+}
+
+/* نام برند */
+.boot-word{
+  display:grid;
+  gap:6px;
+  justify-items:center;
+  animation:bootUp .76s var(--ease) .12s both;
+}
+.boot-title{
+  color:#f6f1e8;
+  font-size:clamp(2.2rem,9vw,2.75rem);
+  font-weight:800;
+  line-height:1.25;
+  letter-spacing:-.01em;
+  text-shadow:0 12px 44px rgba(0,0,0,.65);
+}
+.boot-tagline{
+  color:#bdb6ab;
+  font-size:.88rem;
+  font-weight:500;
+  line-height:1.9;
+  letter-spacing:.01em;
+}
+
+/* نوار پیشرفت */
+.boot-progress{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  justify-items:center;
+  gap:12px;
+  width:100%;
+  animation:bootUp .78s var(--ease) .22s both;
+}
+.boot-progress-track{
+  position:relative;
+  display:block;
+  width:min(272px,68vw);
+  height:4px;
+  overflow:hidden;
+  border-radius:999px;
+  background:rgba(246,241,232,.09);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.55),0 0 0 1px rgba(246,241,232,.04);
+}
+.boot-progress-track i{
+  position:absolute;
+  top:0;
+  bottom:0;
+  inset-inline-start:0;
+  display:block;
+  width:42%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,rgba(230,184,76,.08) 0%,#f2d28c 36%,#e8873a 68%,rgba(87,178,127,.88) 100%);
+  box-shadow:0 0 16px rgba(230,184,76,.62);
+  animation:bootSweep 1.35s cubic-bezier(.45,.05,.55,.95) infinite;
+}
+.boot-progress-copy{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  color:#c9c2b8;
+  font-size:.82rem;
+  font-weight:500;
+  line-height:1.8;
+}
+.boot-dots{
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  direction:ltr;
+  margin-inline-start:2px;
+  padding-bottom:1px;
+}
+.boot-dots i{
+  display:block;
+  width:4px;
+  height:4px;
+  border-radius:50%;
+  background:#e6b84c;
+  animation:bootDots 1.25s ease-in-out infinite;
+}
+.boot-dots i:nth-child(2){animation-delay:.16s}
+.boot-dots i:nth-child(3){animation-delay:.32s}
+
+/* پانویس */
+.boot-foot{
+  position:absolute;
+  inset-inline:0;
+  bottom:calc(22px + env(safe-area-inset-bottom,0px));
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  flex-wrap:wrap;
+  padding:0 20px;
+  color:#a59d92;
+  font-size:.72rem;
+  font-weight:500;
+  line-height:1.7;
+  animation:bootUp .8s var(--ease) .32s both;
+}
+.boot-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 12px;
+  border:1px solid rgba(246,241,232,.12);
+  border-radius:999px;
+  background:rgba(246,241,232,.04);
+  color:#c9c2b8;
+}
+.boot-pill i{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#57b27f;
+  box-shadow:0 0 9px rgba(87,178,127,.85);
+}
+.boot-version{
+  direction:ltr;
+  color:#8b847b;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.65rem;
+  font-weight:600;
+  letter-spacing:.16em;
+}
+
+/* ---------- انیمیشن‌ها ---------- */
+@keyframes bootFailSafe{to{opacity:0;visibility:hidden}}
+@keyframes bootSpin{to{transform:rotate(360deg)}}
+@keyframes bootUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes bootTileIn{
+  from{opacity:0;transform:scale(.84) translateY(8px)}
+  to{opacity:1;transform:none}
+}
+@keyframes bootWave{
+  0%{stroke-dashoffset:100;opacity:.45}
+  46%,72%{stroke-dashoffset:0;opacity:1}
+  100%{stroke-dashoffset:-100;opacity:.45}
+}
+@keyframes bootBeacon{
+  0%,100%{opacity:.55;transform:scale(.88)}
+  50%{opacity:1;transform:scale(1.16)}
+}
+@keyframes bootHalo{
+  0%,100%{opacity:.55;transform:scale(.94)}
+  50%{opacity:1;transform:scale(1.06)}
+}
+@keyframes bootSweep{
+  0%{transform:translateX(0)}
+  100%{transform:translateX(-242%)}
+}
+@keyframes bootDots{
+  0%,60%,100%{opacity:.25;transform:translateY(0)}
+  30%{opacity:1;transform:translateY(-3px)}
+}
+@keyframes bootGlowA{
+  from{opacity:.38;transform:translate3d(0,0,0) scale(.96)}
+  to{opacity:.58;transform:translate3d(-4%,5%,0) scale(1.06)}
+}
+@keyframes bootGlowB{
+  from{opacity:.34;transform:translate3d(0,0,0) scale(1)}
+  to{opacity:.5;transform:translate3d(5%,-4%,0) scale(1.08)}
+}
+
+/* ---------- صفحه‌های کوچک و کم‌ارتفاع ---------- */
+@media(max-width:420px){
+  .boot-core{gap:22px}
+  .boot-mark{width:112px;height:112px}
+  .boot-tile{width:80px;height:80px;border-radius:26px}
+  .boot-tile svg{width:52px;height:52px}
+  .boot-tagline{font-size:.82rem}
+  .boot-progress-copy{font-size:.78rem}
+}
+@media(max-height:560px){
+  .boot-core{gap:16px;transform:scale(.88)}
+  .boot-screen.is-hiding .boot-core{transform:scale(.86) translateY(-8px)}
+  .boot-mark{width:96px;height:96px}
+  .boot-tile{width:66px;height:66px;border-radius:22px}
+  .boot-tile svg{width:44px;height:44px}
+  .boot-foot{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .boot-screen{animation-duration:.01ms}
+  .boot-mark,.boot-tile,.boot-word,.boot-progress,.boot-foot{animation:none}
+  .boot-orbit,.boot-orbit-2,.boot-wave,.boot-dot,.boot-dots i,.boot-progress-track i,.boot-glow,.boot-mark::before{animation:none}
+  .boot-wave{stroke-dashoffset:0}
+  .boot-progress-track i{width:64%;transform:none;background:linear-gradient(90deg,#e6b84c,#e8873a)}
+  .boot-glow-a,.boot-glow-b,.boot-mark::before{opacity:.45;transform:none}
+}
+
+@media(forced-colors:active){
+  .boot-screen,.boot-tile,.boot-pill{border-color:CanvasText}
+  .boot-progress-track i,.boot-orbit,.boot-glow{forced-color-adjust:none}
+}

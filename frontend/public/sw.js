@@ -3,7 +3,7 @@
    کش کردن پوسته‌ی اپ و صفحه‌های خودروها/رانندگان برای اجرای آفلاین دمو
    ========================================================================== */
 const BASE = self.location.pathname.replace(/\/sw\.js$/, "");
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = `roban-pwa-${VERSION}`;
 
 const CORE = [
