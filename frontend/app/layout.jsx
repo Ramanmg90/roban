@@ -1,6 +1,7 @@
 import "@fontsource-variable/vazirmatn/wght.css";
 import "./globals.css";
 import "./boot.css";
+import "./public-pages.css";
 import BootScreen from "../components/BootScreen";
 import PwaProvider from "../components/PwaProvider";
 

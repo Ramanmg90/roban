@@ -1,37 +1,16 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Logo from "./Logo";
+import PublicHeader from "./PublicHeader";
+import PublicFooter from "./PublicFooter";
 import Phone from "./Phone";
 import Icon from "./Icon";
 import Modules from "./Modules";
 import DemoForm from "./DemoForm";
-
-// پیشوند مسیر در دیپلوی استاتیک (مثلاً /roban روی GitHub Pages)؛ در حالت محلی خالی است.
-const BASE = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/+$/, "");
-const LOGIN_HREF = `${BASE}/login`;
-
-const NAV = [["امکانات", "features"], ["داخل پنل", "panel"], ["نحوه‌ی تهیه", "buy"], ["لایسنس", "pricing"], ["پرسش‌ها", "faq"]];
+import { FEATURES, STEPS, PLANS, FAQ_ITEMS, pad2 as pad, route } from "./site";
 
 // جای‌نما: فقط سازمان‌هایی را اینجا بنویسید که واقعاً از روبان استفاده می‌کنند و اجازه‌ی درج نام داده‌اند.
 const CLIENTS = ["سازمان نمونه ۱", "سازمان نمونه ۲", "سازمان نمونه ۳", "سازمان نمونه ۴", "سازمان نمونه ۵", "سازمان نمونه ۶"];
 const CLIENT_ICONS = ["server", "shield", "log"];
-
-const FEATURES = [
-  { tone: "orange", icon: "car", title: "مدیریت خودروها", desc: "شناسنامه، مدارک، تحویل‌گیرنده و هزینه‌ی هر خودرو در یک پرونده‌ی یکپارچه.", tag: "شناسنامه‌ی دیجیتال" },
-  { tone: "green", icon: "user", title: "مدیریت رانندگان", desc: "گواهینامه، شیفت و سابقه‌ی هر راننده، همراه با هشدار پیش از انقضا.", tag: "هشدار هوشمند" },
-  { tone: "yellow", icon: "route", title: "درخواست مأموریت", desc: "ثبت درخواست، تأیید مدیر و تخصیص خودرو بدون یک برگ کاغذ.", tag: "گردش کار آنلاین" },
-  { tone: "red", icon: "wrench", title: "سرویس و نگهداری", desc: "یادآور بیمه، معاینه‌ی فنی و سرویس‌های دوره‌ای، پیش از رسیدن سررسید.", tag: "پیشگیری از توقف" },
-  { tone: "orange", icon: "log", title: "گزارش‌های مدیریتی", desc: "گزارش سوخت، کارکرد و هزینه برای هر واحد و هر خودرو، آماده‌ی تصمیم‌گیری.", tag: "خروجی مدیریتی" },
-  { tone: "green", icon: "shield", title: "دسترسی نقش‌محور", desc: "هر کاربر متناسب با مسئولیتش می‌بیند و همه‌ی تغییرات ثبت می‌شود.", tag: "امنیت و ردگیری" },
-];
-
-const STEPS = [
-  { tone: "orange", icon: "mail", title: "ثبت درخواست دمو", desc: "فرم پایین صفحه را پر کنید تا در کمتر از یک روز کاری با شما تماس بگیریم." },
-  { tone: "yellow", icon: "target", title: "نیازسنجی و دمو", desc: "سامانه را می‌بینید و نیاز ناوگان شما در یک جلسه‌ی اختصاصی بررسی می‌شود." },
-  { tone: "green", icon: "key", title: "قرارداد و لایسنس", desc: "پلن متناسب انتخاب و لایسنس سالانه‌ی سازمان صادر می‌شود." },
-  { tone: "red", icon: "server", title: "نصب و آموزش", desc: "اطلاعات خودروها وارد و کاربران در جلسات کوتاه آموزش داده می‌شوند." },
-  { tone: "orange", icon: "shield", title: "پشتیبانی", desc: "در طول سال لایسنس کنار شما هستیم؛ تمدید و به‌روزرسانی هم ساده است." },
-];
 
 const STATS = [
   { value: 6, label: "ماژول یکپارچه", note: "از خودرو تا پشتیبانی", tone: "orange", icon: "layers" },
@@ -50,34 +29,6 @@ const PARTICLES = Array.from({ length: 18 }, (_, i) => ({
   drift: (i % 2 ? 1 : -1) * (8 + (i % 3) * 7),
   tone: TONES[i % 4],
 }));
-
-const PLANS = [
-  {
-    tone: "orange", icon: "car", level: 1, name: "پایه", size: "تا ۳۰ خودرو",
-    desc: "برای ناوگان‌های کوچک که می‌خواهند کار را از کاغذ جدا کنند.",
-    items: ["پرونده‌ی خودرو و راننده", "درخواست و تأیید مأموریت", "یادآور مدارک و سرویس", "گزارش‌های استاندارد"],
-  },
-  {
-    tone: "yellow", icon: "layers", level: 2, name: "سازمانی", size: "تا ۲۰۰ خودرو", main: true, badge: "پیشنهاد روبان",
-    desc: "برای سازمان‌هایی با چند واحد و گردش تأیید جدی.",
-    items: ["همه‌ی امکانات پایه", "مدیریت سوخت و هزینه", "هشدارهای سررسید", "گردش تأیید دلخواه"],
-  },
-  {
-    tone: "green", icon: "server", level: 3, name: "گسترده", size: "بیش از ۲۰۰ خودرو",
-    desc: "برای ناوگان‌های بزرگ و الزامات استقرار داخلی.",
-    items: ["همه‌ی امکانات سازمانی", "چند شعبه و چند ساختمان", "اتصال به سامانه‌های داخلی", "نصب روی سرور سازمان"],
-  },
-];
-
-const FAQ = [
-  ["لایسنس روبان چگونه است؟", "لایسنس سالانه است و بر اساس اندازه‌ی ناوگان سازمان انتخاب می‌شود. در پایان هر سال قابل تمدید است."],
-  ["آیا می‌توان روبان را روی سرور خود سازمان نصب کرد؟", "بله. نصب داخلی برای سازمان‌هایی که داده نباید از شبکه‌شان خارج شود، در پلن گسترده در نظر گرفته شده است."],
-  ["برای استفاده، تجهیزات خاصی لازم است؟", "خیر. روبان با مرورگر روی رایانه و گوشی استفاده می‌شود و هیچ سخت‌افزاری روی خودروها نصب نمی‌شود."],
-  ["اطلاعات قبلی خودروها را می‌توان وارد کرد؟", "بله. فهرست خودروها و رانندگان از فایل اکسل وارد می‌شود و پرونده‌های قبلی قابل انتقال است."],
-  ["پشتیبانی و آموزش چگونه انجام می‌شود؟", "پس از نصب، کاربران آموزش داده می‌شوند و در طول دوره‌ی لایسنس از طریق تلفن و ایمیل پشتیبانی می‌کنید."],
-];
-
-const pad = (n) => n.toLocaleString("fa-IR", { minimumIntegerDigits: 2 });
 
 function Particles({ count = 18 }) {
   return (
@@ -195,17 +146,14 @@ function useReveal() {
 
 export default function Landing() {
   useReveal();
-  const [menu, setMenu] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [past, setPast] = useState(false);
-  const [active, setActive] = useState("");
   const progressRef = useRef(null);
   const toTopRef = useRef(null);
 
   useEffect(() => {
     let raf = 0;
     let lastTp = -1;
-    const flags = { solid: null, past: null };
+    const flags = { past: null };
     const apply = () => {
       raf = 0;
       const y = window.scrollY;
@@ -225,11 +173,6 @@ export default function Landing() {
           toTopRef.current.style.setProperty("--tp", `${deg}deg`);
         }
       }
-      const solid = y > 24;
-      if (solid !== flags.solid) {
-        flags.solid = solid;
-        setScrolled(solid);
-      }
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(apply); };
     on();
@@ -240,16 +183,6 @@ export default function Landing() {
       window.removeEventListener("scroll", on);
       window.removeEventListener("resize", on);
     };
-  }, []);
-
-  useEffect(() => {
-    const secs = NAV.map(([, id]) => document.getElementById(id)).filter(Boolean);
-    if (!("IntersectionObserver" in window) || !secs.length) return;
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });
-    }, { rootMargin: "-42% 0px -52% 0px", threshold: 0 });
-    secs.forEach((s) => io.observe(s));
-    return () => io.disconnect();
   }, []);
 
   useEffect(() => {
@@ -290,16 +223,8 @@ export default function Landing() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!menu) return;
-    const onKey = (e) => e.key === "Escape" && setMenu(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [menu]);
-
   const go = (id) => (e) => {
     e.preventDefault();
-    setMenu(false);
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -313,32 +238,7 @@ export default function Landing() {
       <div className="scroll-progress" aria-hidden="true"><i ref={progressRef} /></div>
       <div className="grain" aria-hidden="true" />
 
-      <header className={`nav ${scrolled || menu ? "solid" : ""}`}>
-        <div className="wrap nav-in">
-          <Logo />
-          <nav id="menu" className={`nav-links ${menu ? "open" : ""}`} aria-label="منوی اصلی">
-            {NAV.map(([t, id]) => (
-              <a key={id} href={`#${id}`} onClick={go(id)} className={active === id ? "active" : ""} aria-current={active === id ? "location" : undefined}>{t}</a>
-            ))}
-            <a className="btn line small nav-menu-login" href={LOGIN_HREF}>ورود به پنل <Icon name="key" size={15} /></a>
-            <a className="btn primary small nav-menu-cta" href="#demo" onClick={go("demo")}>درخواست دمو <Icon name="arrow" size={16} /></a>
-          </nav>
-          <div className="nav-cta-group">
-            <a className="btn line small nav-login" href={LOGIN_HREF}>ورود <Icon name="key" size={15} /></a>
-            <a className="btn primary small nav-cta" href="#demo" onClick={go("demo")}>درخواست دمو <Icon name="arrow" size={16} /></a>
-          </div>
-          <button
-            type="button"
-            className={`burger ${menu ? "open" : ""}`}
-            aria-expanded={menu}
-            aria-controls="menu"
-            aria-label={menu ? "بستن منو" : "باز کردن منو"}
-            onClick={() => setMenu(!menu)}
-          >
-            <i /><i /><i />
-          </button>
-        </div>
-      </header>
+      <PublicHeader active="" />
 
       <main>
         <section className="hero">
@@ -376,7 +276,7 @@ export default function Landing() {
               <p>خودروها، رانندگان و مأموریت‌ها را در یک پنل یکپارچه ببینید؛ درخواست‌ها را بی‌درنگ تأیید کنید و پیش از رسیدن سررسید، اقدام کنید.</p>
               <div className="actions">
                 <a className="btn primary" href="#demo" onClick={go("demo")}>درخواست دمو <Icon name="arrow" size={18} /></a>
-                <a className="btn line" href="#panel" onClick={go("panel")}>مشاهده‌ی پنل</a>
+                <a className="btn line" href={route("/panel-tour/")}>مشاهده‌ی پنل</a>
               </div>
               <ul className="ticks">
                 <li><Icon name="check" size={15} /> لایسنس سالانه</li>
@@ -443,6 +343,9 @@ export default function Landing() {
                 </article>
               ))}
             </div>
+            <div className="section-more" data-in>
+              <a className="btn line small" href={route("/features/")}>جزئیات کامل امکانات <Icon name="arrow" size={16} /></a>
+            </div>
           </div>
         </section>
 
@@ -454,6 +357,9 @@ export default function Landing() {
               <p data-in style={{ "--d": "160ms" }}>ماژول‌ها را جابه‌جا کنید و ببینید هر بخش چطور کار روزانه‌ی شما را ساده‌تر می‌کند.</p>
             </header>
             <Modules />
+            <div className="section-more" data-in>
+              <a className="btn line small" href={route("/panel-tour/")}>مشاهده‌ی صفحه‌ی داخل پنل <Icon name="arrow" size={16} /></a>
+            </div>
           </div>
         </section>
 
@@ -474,6 +380,9 @@ export default function Landing() {
                 </li>
               ))}
             </ol>
+            <div className="section-more" data-in>
+              <a className="btn line small" href={route("/how-to-buy/")}>مشاهده‌ی مراحل کامل تهیه <Icon name="arrow" size={16} /></a>
+            </div>
           </div>
         </section>
 
@@ -498,6 +407,9 @@ export default function Landing() {
               ))}
             </div>
             <p className="plans-note" data-in><Icon name="spark" size={15} /> برای سازمان‌های چند‌شعبه‌ای یا نیازهای خاص، پلن اختصاصی هم داریم؛ در جلسه‌ی دمو درباره‌اش صحبت می‌کنیم.</p>
+            <div className="section-more" data-in>
+              <a className="btn line small" href={route("/license/")}>جزئیات لایسنس و مقایسه‌ی پلن‌ها <Icon name="arrow" size={16} /></a>
+            </div>
           </div>
         </section>
 
@@ -507,14 +419,17 @@ export default function Landing() {
               <span className="kicker" data-in>پرسش‌های پرتکرار</span>
               <h2 data-in style={{ "--d": "80ms" }}>هر چیزی که پیش از شروع خوب است بدانید</h2>
               <p data-in style={{ "--d": "160ms" }}>پاسخ سؤال‌تان را پیدا نکردید؟ در جلسه‌ی دمو مستقیم از تیم روبان بپرسید.</p>
-              <a className="text-link" data-in style={{ "--d": "220ms" }} href="#demo" onClick={go("demo")}>گفت‌وگو با کارشناس روبان <Icon name="arrow" size={16} /></a>
+              <div className="faq-head-links" data-in style={{ "--d": "220ms" }}>
+                <a className="text-link" href={route("/faq/")}>مشاهده‌ی همه‌ی پرسش‌ها <Icon name="arrow" size={16} /></a>
+                <a className="btn line small" href="#demo" onClick={go("demo")}>گفت‌وگو با کارشناس روبان</a>
+              </div>
               <div className="faq-aside" data-in style={{ "--d": "300ms" }}>
                 <span className="faq-aside-ic"><Icon name="clock" size={20} /></span>
                 <div><b>کمتر از یک روز کاری</b><small><i /> تیم روبان پاسخ می‌دهد</small></div>
               </div>
             </header>
             <div className="faq">
-              {FAQ.map(([q, a], i) => (
+              {FAQ_ITEMS.filter((item) => item.featured).map(({ q, a }, i) => (
                 <details key={q} data-in style={{ "--d": `${i * 70}ms` }}>
                   <summary><span className="faq-no">{pad(i + 1)}</span><span className="faq-q">{q}</span></summary>
                   <p>{a}</p>
@@ -547,36 +462,7 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer className="footer">
-        <div className="wrap foot-grid">
-          <div className="foot-brand">
-            <Logo />
-            <p>روبان؛ نبض هوشمند ناوگان سازمانی. خودرو، راننده و مأموریت را در یک پنل یکپارچه کنار هم داشته باشید.</p>
-            <div className="foot-chips"><span className="tone-green"><i /> لایسنس سالانه</span><span className="tone-yellow"><i /> پشتیبانی آموزش</span></div>
-          </div>
-          <div>
-            <h3>دسترسی سریع</h3>
-            <nav className="foot-links" aria-label="دسترسی سریع">
-              {NAV.map(([t, id]) => <a key={id} href={`#${id}`} onClick={go(id)}>{t}</a>)}
-              <a href="#demo" onClick={go("demo")}>درخواست دمو</a>
-              <a href={LOGIN_HREF}>ورود به پنل</a>
-            </nav>
-          </div>
-          <div>
-            <h3>تماس با ما</h3>
-            <ul className="contact-list">
-              <li><span className="tone-orange"><Icon name="phone" size={17} /></span><span>[شماره‌ی تماس]</span></li>
-              <li><span className="tone-yellow"><Icon name="mail" size={17} /></span><span>[نشانی ایمیل]</span></li>
-              <li><span className="tone-green"><Icon name="pin" size={17} /></span><span>[آدرس شرکت]</span></li>
-            </ul>
-          </div>
-        </div>
-        <div className="wrap copy">
-          <span>© ۱۴۰۵ روبان. همه‌ی حقوق محفوظ است.</span>
-          <span>سامانه‌ی مدیریت ناوگان سازمانی</span>
-        </div>
-        <div className="foot-mark" aria-hidden="true">روبان</div>
-      </footer>
+      <PublicFooter />
 
       <button ref={toTopRef} type="button" className={`to-top ${past ? "show" : ""}`} aria-label="بازگشت به بالای صفحه" onClick={toTop}>
         <span><Icon name="up" size={18} /></span>
